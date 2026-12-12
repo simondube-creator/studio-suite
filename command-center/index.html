@@ -1,0 +1,2317 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<link href="data:," rel="icon"/>
+<title>DHR Command Center — Live Wall Dashboard</title>
+<script id="hatch-space-target">
+    (() => {
+      const params = new URLSearchParams(location.hash.slice(1));
+      const root = document.documentElement;
+      if (params.get("hatch_target") === "tv") root.dataset.hatchTarget = "tv";
+      const widget = params.get("hatch_view") === "widget";
+      root.dataset.hatchView = widget ? "widget" : "app";
+      if (widget) {
+        root.dataset.hatchWidget = params.get("hatch_widget") || "default";
+        root.dataset.hatchInstance = params.get("hatch_instance") || "";
+        const sizes = ["small", "medium", "large", "watch", "watch_round"];
+        root.dataset.hatchSize = sizes.includes(params.get("hatch_size")) ? params.get("hatch_size") : "small";
+        const style = document.createElement("style");
+        style.textContent = 'html[data-hatch-view="widget"], html[data-hatch-view="widget"] body { background: transparent; }';
+        document.head.prepend(style);
+      }
+    })();
+    </script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&amp;family=IBM+Plex+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<style>
+      :root{
+        color-scheme:dark;
+        --bg:#000000; --bg2:#020400; --panel:rgba(5,8,1,.84); --panel2:rgba(10,16,2,.88);
+        --ink:#f5ffb3; --ink2:#cfe6a0; --ink3:#8fa876;
+        --line:rgba(204,255,0,.26); --line2:rgba(204,255,0,.48);
+        --gold:#ccff00; --gold-bright:#d9ff1a; --gold-light:#eaff6a; --gold-pale:#f5ffb3; --gold-deep:#9ae600; --gold-bg:#0d1a00;
+        --gold-grad:linear-gradient(105deg,#2a4400 0%,#9ae600 18%,#ccff00 38%,#f5ffb3 50%,#ccff00 62%,#bfff00 82%,#2a4400 100%);
+        --gold-grad-soft:linear-gradient(135deg,#f5ffb3 0%,#eaff6a 22%,#ccff00 52%,#bfff00 78%,#9ae600 100%);
+        --up:#2effb2; --up-bg:#021a0f; --down:#ff4d6d; --down-bg:#1f050c;
+        --teal:#2eeeff; --teal-bg:#02181e;
+        --amber:#ffbe2e; --amber-bg:#1c1200;
+        --violet:#b39dff;
+        --neon:#ccff00;
+        --halo-gold:rgba(204,255,0,.22); --halo-cyan:rgba(46,238,255,.10);
+        --grid-line:rgba(204,255,0,.06);
+        --glow-gold:0 0 34px rgba(204,255,0,.72),0 0 88px rgba(204,255,0,.30),0 0 140px rgba(191,255,0,.14);
+        --shadow:0 18px 44px rgba(0,0,0,.85),0 0 42px rgba(204,255,0,.14),inset 0 1px 0 rgba(255,255,255,.10);
+        --shadow-panel:0 22px 52px rgba(0,0,0,.88),0 0 0 1px rgba(204,255,0,.10) inset,0 1px 0 rgba(255,255,255,.10) inset,0 0 48px rgba(204,255,0,.10),inset 0 0 32px rgba(204,255,0,.04);
+        --radius:18px;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#000000; --bg2:#010200; --panel:rgba(3,5,0,.86); --panel2:rgba(8,13,1,.90);
+          --ink:#f7ffb8; --ink2:#d4eda6; --ink3:#93ad78;
+          --line:rgba(204,255,0,.28); --line2:rgba(204,255,0,.52);
+          --gold:#ccff00; --gold-bright:#e0ff4d; --gold-light:#eeff80; --gold-pale:#f5ffb3; --gold-deep:#9ae600; --gold-bg:#0a1600;
+          --gold-grad:linear-gradient(105deg,#2a4400 0%,#bfff00 20%,#ccff00 40%,#f5ffb3 50%,#ccff00 60%,#bfff00 80%,#2a4400 100%);
+          --gold-grad-soft:linear-gradient(135deg,#f5ffb3 0%,#e0ff4d 28%,#ccff00 58%,#9ae600 100%);
+          --up:#2effb2; --up-bg:#021a0f; --down:#ff4d6d; --down-bg:#1f050c;
+          --teal:#2eeeff; --teal-bg:#02181e;
+          --amber:#ffbe2e; --amber-bg:#1c1200;
+          --violet:#b39dff;
+          --neon:#ccff00;
+          --halo-gold:rgba(204,255,0,.24); --halo-cyan:rgba(46,238,255,.10);
+          --grid-line:rgba(204,255,0,.055);
+          --glow-gold:0 0 38px rgba(204,255,0,.80),0 0 96px rgba(204,255,0,.34),0 0 150px rgba(191,255,0,.16);
+          --shadow:0 18px 44px rgba(0,0,0,.90),0 0 48px rgba(204,255,0,.16),inset 0 1px 0 rgba(255,255,255,.10);
+          --shadow-panel:0 22px 52px rgba(0,0,0,.92),0 0 0 1px rgba(204,255,0,.12) inset,0 1px 0 rgba(255,255,255,.10) inset,0 0 52px rgba(204,255,0,.12),inset 0 0 36px rgba(204,255,0,.05);
+        }
+      }
+      *{box-sizing:border-box}
+      html{scroll-behavior:smooth}
+      body{
+        margin:0; color:var(--ink);
+        background:
+          radial-gradient(900px 420px at 50% -12%, rgba(204,255,0,.28), transparent 62%),
+          radial-gradient(1100px 560px at 88% -8%, var(--halo-cyan), transparent 62%),
+          radial-gradient(1000px 620px at -6% 108%, var(--halo-gold), transparent 58%),
+          radial-gradient(700px 500px at 102% 88%, rgba(204,255,0,.18), transparent 60%),
+          radial-gradient(800px 500px at 18% 18%, rgba(204,255,0,.06), transparent 55%),
+          linear-gradient(var(--grid-line) 1px, transparent 1px),
+          linear-gradient(90deg, var(--grid-line) 1px, transparent 1px),
+          radial-gradient(1200px 800px at 50% 40%, transparent 42%, rgba(0,0,0,.62) 100%),
+          var(--bg);
+        background-size:auto,auto,auto,auto,auto,48px 48px,48px 48px,auto,auto;
+        background-attachment:fixed;
+        font-family:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+        letter-spacing:.014em;
+        text-rendering:optimizeLegibility;
+        -webkit-font-smoothing:antialiased;
+      }
+      .mono{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+      button{min-height:2.75rem}
+      a{min-height:2rem;display:inline-flex;align-items:center}
+      :focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:6px}
+
+      .wrap{margin:0;padding:24px 22px 44px}
+
+      /* ---------- Clock bar ---------- */
+      .clockbar{
+        display:flex;flex-wrap:wrap;gap:16px 28px;align-items:flex-end;justify-content:space-between;
+        padding:8px 4px 20px;position:relative;
+      }
+      .clockbar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--gold-grad);border-radius:99px;box-shadow:0 0 28px rgba(204,255,0,.95),0 0 64px rgba(204,255,0,.45),0 1px 0 rgba(255,255,255,.35);opacity:.95}
+      .clock-left{min-width:0;flex:none}
+      .clock-right{flex:none}
+      .brandline{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+      .brandmark{
+        width:42px;height:42px;border-radius:12px;background:var(--gold-grad-soft);color:#142604;position:relative;overflow:hidden;
+        display:grid;place-items:center;font-weight:900;font-size:13px;letter-spacing:.06em;flex:none;
+        box-shadow:var(--glow-gold),inset 0 1px 0 rgba(255,255,255,.85),inset 0 -2px 6px rgba(38,56,0,.35),0 10px 24px rgba(0,0,0,.22);
+        border:1px solid rgba(245,255,179,.65);
+      }
+      .brandmark::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 48%,transparent 62%);pointer-events:none}
+      .brandname{font-weight:900;font-size:16px;letter-spacing:.22em;text-transform:uppercase;background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px rgba(204,255,0,.65)) drop-shadow(0 1px 10px rgba(204,255,0,.35))}
+      .brandsub{font-size:12.5px;color:var(--ink2);font-weight:600;letter-spacing:.04em}
+      .clock{
+        font-family:"IBM Plex Mono",monospace;font-weight:700;
+        font-size:clamp(44px,7vw,76px);line-height:.92;letter-spacing:-.03em;margin-top:12px;
+        font-variant-numeric:tabular-nums;
+        background:linear-gradient(180deg,var(--ink) 30%,var(--ink) 58%,rgba(204,255,0,.92) 130%);
+        -webkit-background-clip:text;background-clip:text;color:transparent;
+        filter:drop-shadow(0 0 32px rgba(204,255,0,.55)) drop-shadow(0 0 12px rgba(204,255,0,.35)) drop-shadow(0 2px 18px rgba(0,0,0,.45));
+      }
+      .clock .sec{font-size:.42em;font-weight:600;background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+      .dateline{margin-top:9px;font-size:15px;font-weight:800;letter-spacing:.02em}
+      .dateline span{color:var(--ink2);font-weight:600}
+      .clock-right{display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+      .pill{
+        display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line2);
+        background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.02)),var(--panel);backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5);
+        border-radius:999px;padding:9px 15px;font-size:12.5px;font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 8px 22px rgba(0,0,0,.12);
+      }
+      .dot{width:9px;height:9px;border-radius:50%;background:var(--up);flex:none;animation:pulse 2s infinite;box-shadow:0 0 10px var(--up),0 0 3px var(--up)}
+      @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+      @media (prefers-reduced-motion: reduce){.dot{animation:none}.ticker-track{animation:none!important}.release::after{animation:none}.panel{animation:none}.eq i{animation:none}.wx-rays{animation:none}.wx-sun-core{animation:none}.wx-rain line{animation:none}.countdown .num{animation:none}}
+      .loc{font-size:13px;color:var(--ink2);font-weight:600;text-align:right}
+      .loc strong{color:var(--ink)}
+      .pillrow{display:flex;align-items:center;gap:10px}
+      .night-btn{
+        width:44px;height:44px;min-height:44px;flex:none;border-radius:50%;cursor:pointer;
+        border:1px solid var(--line2);background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.02)),var(--panel);backdrop-filter:blur(12px);color:var(--gold);
+        display:grid;place-items:center;padding:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 8px 20px rgba(0,0,0,.14);
+        transition:border-color .3s cubic-bezier(.22,1,.36,1),box-shadow .3s cubic-bezier(.22,1,.36,1),color .3s ease,background .3s ease,transform .3s cubic-bezier(.22,1,.36,1);
+      }
+      .night-btn:hover{border-color:var(--gold-bright);box-shadow:0 0 32px rgba(204,255,0,.65),0 0 64px rgba(204,255,0,.25),inset 0 1px 0 rgba(255,255,255,.35);transform:translateY(-1px)}
+      .night-btn svg{width:20px;height:20px;display:block}
+      .night-btn .icon-sun{display:none}
+
+      /* ---------- Lava lamps — multi-color, moving, in the empty top gap ---------- */
+      .lava-lamps{display:flex;gap:10px;align-items:flex-end;justify-content:space-between;flex:1 1 auto;padding:2px 8px 0;min-width:0;align-self:stretch}
+      .lava-lamp{--c1:#a855f7;--c2:#ec4899;--c3:#7e22ce;flex:1 1 0;max-width:64px;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;filter:drop-shadow(0 0 14px var(--c1))}
+      .lava-lamp:nth-child(2){--c1:#22d3ee;--c2:#2eeeff;--c3:#0369a1}
+      .lava-lamp:nth-child(3){--c1:#ccff00;--c2:#a3e635;--c3:#65a30d}
+      .lava-lamp:nth-child(4){--c1:#fb923c;--c2:#ff4d6d;--c3:#ea580c}
+      .lava-lamp:nth-child(5){--c1:#818cf8;--c2:#e879f9;--c3:#6d28d9}
+      .lava-lamp:nth-child(6){--c1:#facc15;--c2:#fde047;--c3:#a16207}
+      .lava-lamp:nth-child(7){--c1:#34d399;--c2:#2effb2;--c3:#065f46}
+      .lava-lamp:nth-child(8){--c1:#f43f5e;--c2:#fb7185;--c3:#881337}
+      .lava-lamp:nth-child(9){--c1:#38bdf8;--c2:#818cf8;--c3:#1e40af}
+      .lava-lamp:nth-child(10){--c1:#e879f9;--c2:#f0abfc;--c3:#86198f}
+      .lava-lamp:nth-child(11){--c1:#a3e635;--c2:#22d3ee;--c3:#166534}
+      .lava-cap{width:20px;height:8px;border-radius:4px 4px 2px 2px;background:linear-gradient(180deg,#3a3a42,#17171c);border:1px solid rgba(255,255,255,.22);z-index:2;flex:none}
+      .lava-glass{position:relative;width:100%;max-width:52px;height:118px;overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(0,0,0,.38) 55%),radial-gradient(120% 90% at 50% 100%,var(--c3),transparent 72%);border:1.5px solid rgba(255,255,255,.28);border-radius:22px 22px 17px 17px/28px 28px 15px 15px;box-shadow:inset 0 0 18px color-mix(in srgb,var(--c1) 45%,transparent),inset 3px 0 6px rgba(255,255,255,.18),0 0 22px color-mix(in srgb,var(--c1) 55%,transparent)}
+      .lava-lamp:nth-child(even) .lava-glass{height:104px}
+      .lava-lamp:nth-child(3n) .lava-glass{height:126px}
+      .lava-pool{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);width:40px;height:22px;border-radius:50%;background:radial-gradient(60% 90% at 50% 30%,var(--c2),var(--c1) 72%);filter:blur(.4px);opacity:.95}
+      .lava-blob{position:absolute;left:50%;bottom:2px;border-radius:52% 48% 55% 45%/48% 55% 45% 52%;background:radial-gradient(60% 60% at 38% 32%,var(--c2),var(--c1) 78%);opacity:.94;will-change:transform,border-radius;animation:lavaRise 6s cubic-bezier(.45,0,.35,1) infinite alternate}
+      .lava-blob.b1{width:17px;height:17px;margin-left:-15px;animation-duration:5.2s}
+      .lava-blob.b2{width:12px;height:12px;margin-left:2px;animation-duration:7.4s;animation-delay:-2.6s}
+      .lava-blob.b3{width:9px;height:9px;margin-left:-5px;animation-duration:4.4s;animation-delay:-1.4s}
+      .lava-lamp:nth-child(2) .lava-blob{animation-delay:-1.8s}
+      .lava-lamp:nth-child(3) .lava-blob{animation-delay:-3.4s}
+      .lava-lamp:nth-child(4) .lava-blob{animation-delay:-.9s}
+      .lava-lamp:nth-child(5) .lava-blob{animation-delay:-4.6s}
+      .lava-lamp:nth-child(6) .lava-blob{animation-delay:-2.2s}
+      .lava-lamp:nth-child(7) .lava-blob{animation-delay:-5.1s}
+      .lava-lamp:nth-child(8) .lava-blob{animation-delay:-1.2s}
+      .lava-lamp:nth-child(9) .lava-blob{animation-delay:-3.9s}
+      .lava-lamp:nth-child(10) .lava-blob{animation-delay:-.5s}
+      .lava-lamp:nth-child(11) .lava-blob{animation-delay:-2.9s}
+      @keyframes lavaRise{
+        0%{transform:translateY(4px) scale(.82,1.08);border-radius:52% 48% 55% 45%/48% 55% 45% 52%}
+        35%{transform:translateY(-36px) scale(1.06,.9);border-radius:44% 56% 48% 52%/56% 44% 56% 44%}
+        68%{transform:translateY(-70px) scale(.92,1.12) translateX(2px);border-radius:56% 44% 42% 58%/44% 58% 42% 56%}
+        100%{transform:translateY(-92px) scale(1,1);border-radius:50%}
+      }
+      .lava-base{width:88%;max-width:46px;height:14px;flex:none;margin-top:-1px;background:linear-gradient(180deg,#44444e,#141419 70%);clip-path:polygon(14% 0,86% 0,100% 100%,0 100%);border-top:1px solid rgba(255,255,255,.25)}
+      @media (max-width:900px){.lava-lamps{gap:6px;padding:2px 4px 0}.lava-glass{height:92px}.lava-lamp:nth-child(even) .lava-glass{height:82px}.lava-lamp:nth-child(3n) .lava-glass{height:98px}}
+      @media (max-width:599px){.lava-lamps{order:3;width:100%;flex:1 1 auto;justify-content:space-between;padding-top:4px;align-self:auto}.lava-glass{height:56px}.lava-lamp:nth-child(even) .lava-glass{height:50px}.lava-lamp:nth-child(3n) .lava-glass{height:60px}.lava-cap{width:12px;height:5px}.lava-base{height:8px}.lava-blob.b1{width:11px;height:11px;margin-left:-10px}.lava-blob.b2{width:8px;height:8px}.lava-blob.b3{width:6px;height:6px}}
+      html[data-hatch-target="tv"] .lava-lamps{gap:6px;flex:1 1 auto;min-width:0;padding:0;justify-content:space-evenly;align-self:center}
+      html[data-hatch-target="tv"] .lava-lamp{flex:none;width:20px;max-width:20px}
+      html[data-hatch-target="tv"] .lava-lamp .lava-glass{width:17px;height:34px;border-width:1px}
+      html[data-hatch-target="tv"] .lava-lamp:nth-child(even) .lava-glass{height:34px}
+      html[data-hatch-target="tv"] .lava-lamp:nth-child(3n) .lava-glass{height:34px}
+      html[data-hatch-target="tv"] .lava-cap{width:10px;height:4px}
+      html[data-hatch-target="tv"] .lava-base{width:19px;height:6px}
+      html[data-hatch-target="tv"] .lava-blob.b1{width:8px;height:8px;margin-left:-7px}
+      html[data-hatch-target="tv"] .lava-blob.b2{width:6px;height:6px;margin-left:1px}
+      html[data-hatch-target="tv"] .lava-blob.b3{width:4px;height:4px;margin-left:-2px}
+      html[data-hatch-target="tv"] .lava-lamp:nth-child(n+7){display:none}
+      html.fit .lava-glass{height:104px}
+      html.fit .lava-lamp:nth-child(even) .lava-glass{height:92px}
+      html.fit .lava-lamp:nth-child(3n) .lava-glass{height:112px}
+      html.fit .lava-lamp{max-width:58px}
+
+      /* ---------- Release banner ---------- */
+      .release{
+        margin-top:20px;color:#f7ffb8;border-radius:20px;position:relative;overflow:hidden;isolation:isolate;
+        background:
+          radial-gradient(600px 220px at 12% -40%, rgba(204,255,0,.42), transparent 62%),
+          radial-gradient(500px 200px at 92% 120%, rgba(46,238,255,.12), transparent 60%),
+          linear-gradient(112deg,#0a1a00 0%,#000000 38%,#000000 68%,#030a00 100%);
+        border:1px solid rgba(204,255,0,.85);
+        box-shadow:0 0 0 1px rgba(245,255,179,.22) inset,0 0 72px rgba(204,255,0,.48),0 0 120px rgba(204,255,0,.18),0 24px 54px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 84px rgba(204,255,0,.14);
+        padding:22px 24px;display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between;
+      }
+      .release::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.10),transparent 42%);pointer-events:none;z-index:0}
+      .release>*{position:relative;z-index:1}
+      .release::after{
+        content:"";position:absolute;top:0;bottom:0;left:-55%;width:42%;pointer-events:none;z-index:1;
+        background:linear-gradient(100deg,transparent,rgba(238,255,128,.22),rgba(255,255,255,.10),transparent);
+        animation:sheen 7s cubic-bezier(.45,0,.15,1) infinite;filter:blur(.2px);
+      }
+      @keyframes sheen{0%,52%{left:-55%;opacity:0}58%{opacity:1}86%,100%{left:118%;opacity:0}}
+      .release h2{margin:0;font-size:clamp(19px,2.6vw,27px);font-weight:900;letter-spacing:-.015em;line-height:1.12}
+      .release h2 em{font-style:normal;background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 24px rgba(204,255,0,.85)) drop-shadow(0 0 48px rgba(204,255,0,.35))}
+      .release p{margin:6px 0 0;font-size:13.5px;opacity:.86;font-weight:600;max-width:56ch;line-height:1.5}
+      .countdown{text-align:right;flex:none;padding:10px 14px;border-radius:14px;background:rgba(0,0,0,.62);border:1px solid rgba(204,255,0,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 0 42px rgba(204,255,0,.32),inset 0 0 28px rgba(204,255,0,.10);backdrop-filter:blur(8px)}
+      .countdown .num{font-family:"IBM Plex Mono",monospace;font-size:clamp(26px,3.4vw,38px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums;background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+      .countdown .lbl{font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;opacity:.72;margin-top:6px}
+      /* Release countdown — neon glow that breathes as release day nears */
+      .countdown .num{animation:cdGlow 4.2s cubic-bezier(.45,0,.25,1) infinite}
+      @keyframes cdGlow{0%,100%{filter:drop-shadow(0 0 14px rgba(204,255,0,.55)) brightness(1.05)}50%{filter:drop-shadow(0 0 38px rgba(204,255,0,1)) drop-shadow(0 0 72px rgba(204,255,0,.45)) brightness(1.22)}}
+
+      /* ---------- Filters ---------- */
+      .filters{display:flex;gap:9px;flex-wrap:wrap;margin:20px 0 16px}
+      .filters button{
+        border:1px solid var(--line2);background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.02)),var(--panel);backdrop-filter:blur(12px) saturate(1.4);color:var(--ink);
+        border-radius:999px;padding:10px 19px;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer;letter-spacing:.02em;
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 6px 18px rgba(0,0,0,.08);
+        transition:border-color .3s cubic-bezier(.22,1,.36,1),box-shadow .3s cubic-bezier(.22,1,.36,1),background .3s ease,color .3s ease,transform .3s cubic-bezier(.22,1,.36,1);
+      }
+      .filters button[aria-pressed="true"]{background:var(--gold-grad-soft);color:#142604;border-color:rgba(245,255,179,.7);box-shadow:var(--glow-gold),inset 0 1px 0 rgba(255,255,255,.75),inset 0 -2px 8px rgba(38,56,0,.28)}
+      .filters button:hover{border-color:var(--gold-bright);box-shadow:0 0 30px rgba(204,255,0,.60),0 0 60px rgba(204,255,0,.22),inset 0 1px 0 rgba(255,255,255,.35);transform:translateY(-1px)}
+
+      /* ---------- Tasks strip ---------- */
+      .tasks{
+        background:linear-gradient(165deg,var(--panel2),var(--panel) 58%);border:1px solid var(--line);border-radius:var(--radius);
+        box-shadow:var(--shadow-panel);padding:14px 20px;margin-bottom:18px;position:relative;overflow:hidden;
+        backdrop-filter:blur(16px) saturate(1.45);-webkit-backdrop-filter:blur(16px) saturate(1.45);
+        display:flex;flex-wrap:wrap;gap:8px 26px;align-items:flex-start;
+      }
+      .tasks::before{
+        content:"";position:absolute;top:0;left:18px;right:18px;height:2.5px;border-radius:0 0 6px 6px;
+        background:var(--gold-grad);opacity:.95;pointer-events:none;box-shadow:0 0 24px rgba(204,255,0,.90),0 0 52px rgba(204,255,0,.35);
+      }
+      .tasks::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.14),transparent 46%);pointer-events:none}
+      .tasks[hidden]{display:none}
+      .tasks .p-title{padding-top:3px;flex:none}
+      .task-list{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 30px;flex:1 1 480px;min-width:0}
+      .task-list li{display:flex;gap:10px;align-items:flex-start;flex:1 1 320px;min-width:0}
+      .task-num{flex:none;width:24px;height:24px;border-radius:8px;background:var(--gold-grad-soft);color:#142604;border:1px solid rgba(245,255,179,.6);font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:12.5px;display:grid;place-items:center;margin-top:1px;box-shadow:0 0 12px rgba(204,255,0,.28),inset 0 1px 0 rgba(255,255,255,.7)}
+      .task-t{font-weight:800;font-size:14.5px;line-height:1.35}
+      .task-d{font-size:13px;color:var(--ink2);font-weight:600;line-height:1.45}
+      .tasks-stamp{flex:1 1 100%;font-size:11.5px;color:var(--ink3);font-weight:600;letter-spacing:.02em}
+
+      /* ---------- Grid & panels ---------- */
+      .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:18px}
+      .panel{
+        background:linear-gradient(165deg,var(--panel2),var(--panel) 58%);border:1px solid var(--line);border-radius:var(--radius);
+        box-shadow:var(--shadow-panel);padding:22px;display:flex;flex-direction:column;min-width:0;position:relative;overflow:hidden;
+        backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);
+        animation:panelIn .85s cubic-bezier(.22,1,.36,1) both;
+      }
+      .panel::before{
+        content:"";position:absolute;top:0;left:18px;right:18px;height:2.5px;border-radius:0 0 6px 6px;z-index:2;
+        background:var(--gold-grad);opacity:.95;pointer-events:none;box-shadow:0 0 26px rgba(204,255,0,.92),0 0 56px rgba(204,255,0,.38);
+      }
+      .panel::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.13),transparent 38%),radial-gradient(420px 180px at 18% -10%,rgba(238,255,128,.10),transparent 62%);pointer-events:none;z-index:0}
+      .panel>*{position:relative;z-index:1}
+      @keyframes panelIn{from{opacity:0;transform:translateY(10px) scale(.995);filter:blur(4px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+      .grid>.panel:nth-child(2){animation-delay:.07s}
+      .grid>.panel:nth-child(3){animation-delay:.14s}
+      .grid>.panel:nth-child(4){animation-delay:.21s}
+      .grid>.panel:nth-child(5){animation-delay:.28s}
+      .panel[hidden]{display:none}
+      .span7{grid-column:span 7}.span5{grid-column:span 5}.span6{grid-column:span 6}.span12{grid-column:span 12}
+      .span4{grid-column:span 4}.tall{grid-row:span 2}
+      @media (max-width:900px){.span7,.span5,.span6,.span4{grid-column:span 12}.tall{grid-row:auto}}
+      .p-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}
+      .p-title{display:flex;align-items:center;gap:10px;font-size:12.5px;font-weight:900;letter-spacing:.20em;text-transform:uppercase}
+      .p-title .sq{width:11px;height:11px;border-radius:3.5px;flex:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}
+      .sq-gold{background:var(--gold-grad-soft);box-shadow:0 0 14px var(--gold),0 0 4px var(--gold)}
+      .sq-teal{background:var(--teal);box-shadow:0 0 14px var(--teal)}
+      .sq-violet{background:var(--violet);box-shadow:0 0 14px var(--violet)}
+      .sq-ink{background:var(--ink);box-shadow:0 0 10px var(--ink3)}
+      .sq-red{background:var(--down);box-shadow:0 0 14px var(--down)}
+      .p-asof{font-size:11.5px;color:var(--ink3);font-weight:600;text-align:right}
+      .p-foot{margin-top:auto;padding-top:12px;font-size:11.5px;color:var(--ink3);font-weight:600;line-height:1.5}
+
+      /* Markets */
+      .mkt-note{font-size:13px;color:var(--ink2);font-weight:600;line-height:1.5;margin:0 0 12px}
+      .mkt-note strong{color:var(--ink)}
+      table.mkt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+      table.mkt th{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);text-align:right;padding:0 0 8px;font-weight:800}
+      table.mkt th:first-child{text-align:left}
+      table.mkt td{padding:10px 0;border-top:1px solid var(--line);text-align:right;vertical-align:middle}
+      table.mkt td:first-child{text-align:left}
+      .sym{font-weight:900;font-size:15px}
+      .sym small{display:block;font-weight:600;font-size:11.5px;color:var(--ink3);margin-top:1px}
+      .px{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:15.5px}
+      .chg{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:13.5px;padding:6px 10px;border-radius:999px;display:inline-block;min-width:86px;text-align:center;border:1px solid transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+      .chg.down{color:var(--down);background:linear-gradient(180deg,rgba(255,255,255,.10),transparent),var(--down-bg);border-color:rgba(194,46,46,.18)}
+      .chg.up{color:var(--up);background:linear-gradient(180deg,rgba(255,255,255,.10),transparent),var(--up-bg);border-color:rgba(15,122,77,.18)}
+      /* Sparklines — 30-day daily closes, real series named in the panel footnote */
+      td.spark-cell{text-align:center;padding-left:8px;padding-right:2px}
+      th.spark-th{text-align:center}
+      .spark{display:block;width:78px;height:26px;margin:0 auto;overflow:visible}
+      .spark polyline{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+      .spark .area{stroke:none;opacity:.13}
+      .spark.down{color:var(--down)} .spark.down polyline{stroke:var(--down)} .spark.down .area{fill:var(--down)}
+      .spark.up{color:var(--up)} .spark.up polyline{stroke:var(--up)} .spark.up .area{fill:var(--up)}
+      .spark .enddot{fill:currentColor}
+      .d30{display:block;font-family:"IBM Plex Mono",monospace;font-size:10.5px;font-weight:700;margin-top:2px;line-height:1.2;white-space:nowrap}
+      .d30.down{color:var(--down)} .d30.up{color:var(--up)}
+      .d30 small{color:var(--ink3);font-weight:600}
+      @media (prefers-color-scheme: dark){
+        .chg.up{text-shadow:0 0 12px rgba(46,230,168,.55)}
+        .chg.down{text-shadow:0 0 12px rgba(255,93,115,.55)}
+      }
+      .bars{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+      .bars h3{margin:0 0 9px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);font-weight:800}
+      .bar-row{display:grid;grid-template-columns:64px 1fr 58px;gap:10px;align-items:center;padding:4px 0;font-size:12.5px;font-weight:700}
+      .bar-track{height:10px;background:var(--bg2);border-radius:99px;position:relative;overflow:hidden}
+      .bar-fill{position:absolute;top:0;bottom:0;border-radius:99px}
+      .bar-val{font-family:"IBM Plex Mono",monospace;text-align:right;font-size:12.5px}
+      .paper{
+        margin-top:16px;background:linear-gradient(135deg,rgba(245,255,179,.22),var(--gold-bg) 42%,rgba(204,255,0,.10));border:1px solid rgba(204,255,0,.68);border-radius:14px;padding:13px 15px;
+        display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;position:relative;overflow:hidden;
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 0 28px rgba(204,255,0,.10),0 0 24px rgba(204,255,0,.12),0 10px 24px rgba(38,56,0,.10);
+      }
+      .paper::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.28) 50%,transparent 65%);pointer-events:none}
+      .paper .t{font-size:11px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-deep)}
+      .paper .v{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:20px;background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(204,255,0,.22))}
+      .paper .d{font-size:12.5px;font-weight:600;color:var(--ink2)}
+
+      /* Weather */
+      .alert{
+        display:flex;gap:10px;align-items:flex-start;background:linear-gradient(180deg,rgba(255,255,255,.14),transparent),var(--amber-bg);border:1px solid var(--amber);
+        border-radius:12px;padding:12px 14px;font-size:13px;font-weight:700;line-height:1.45;margin-bottom:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 8px 20px rgba(0,0,0,.06);
+      }
+      .alert .tag{flex:none;background:var(--amber);color:#fff;font-size:10.5px;font-weight:900;letter-spacing:.1em;padding:3px 8px;border-radius:5px;margin-top:1px}
+      @media (prefers-color-scheme: dark){.alert .tag{color:#142604}}
+      .wx-now{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+      .wx-temp{font-family:"IBM Plex Mono",monospace;font-size:66px;font-weight:700;line-height:1;letter-spacing:-.04em;background:linear-gradient(180deg,var(--ink) 40%,rgba(46,238,255,.90) 130%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 20px rgba(46,238,255,.38))}
+      .wx-cond{font-size:20px;font-weight:900;letter-spacing:-.01em}
+      .wx-feels{font-size:13.5px;color:var(--ink2);font-weight:600;margin-top:4px;line-height:1.55}
+      .wx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:15px}
+      .wx-cell{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.02)),var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
+      .wx-cell .k{font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3)}
+      .wx-cell .v{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:15.5px;margin-top:4px}
+      .wx-tomorrow{margin-top:12px;border-top:1px solid var(--line);padding-top:12px;display:flex;gap:14px;flex-wrap:wrap;align-items:baseline}
+      .wx-tomorrow .d1{font-weight:900;font-size:14.5px}
+      .wx-tomorrow .d2{font-size:13px;color:var(--ink2);font-weight:600;line-height:1.5}
+      .hourly{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+      .hour{flex:1 1 62px;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.02)),var(--panel2);border:1px solid var(--line);border-radius:12px;padding:9px 6px;text-align:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.20)}
+      .hour .h{font-size:10.5px;font-weight:800;color:var(--ink3);letter-spacing:.06em}
+      .hour .t{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:15px;margin:3px 0 1px}
+      .hour .r{font-size:11px;font-weight:700;color:var(--teal)}
+      /* Animated weather scene — rain falling tonight, sun for tomorrow's clearing */
+      .wx-scene{width:60px;height:52px;flex:none;overflow:visible}
+      .wx-sun-core{fill:var(--gold-bright);filter:drop-shadow(0 0 14px rgba(204,255,0,.95)) drop-shadow(0 0 28px rgba(204,255,0,.45));transform-box:fill-box;transform-origin:center;animation:sunPulse 4.8s cubic-bezier(.45,0,.25,1) infinite}
+      .wx-rays{stroke:var(--gold-bright);stroke-width:2;stroke-linecap:round;filter:drop-shadow(0 0 8px rgba(204,255,0,.80));transform-box:fill-box;transform-origin:center;animation:raySpin 48s linear infinite}
+      @keyframes raySpin{to{transform:rotate(360deg)}}
+      @keyframes sunPulse{0%,100%{transform:scale(1);opacity:.94}50%{transform:scale(1.12);opacity:1}}
+      .wx-cloud{fill:var(--bg2);stroke:var(--ink3);stroke-width:1.4;filter:drop-shadow(0 4px 8px rgba(0,0,0,.12))}
+      .wx-rain line{stroke:var(--teal);stroke-width:2.2;stroke-linecap:round;filter:drop-shadow(0 0 4px rgba(46,238,255,.65));animation:rainFall 1.35s cubic-bezier(.45,0,.55,1) infinite}
+      .wx-rain line:nth-child(2){animation-delay:.3s}
+      .wx-rain line:nth-child(3){animation-delay:.6s}
+      .wx-rain line:nth-child(4){animation-delay:.9s}
+      @keyframes rainFall{0%{transform:translateY(-4px);opacity:0}35%{opacity:1}100%{transform:translateY(5px);opacity:0}}
+
+      /* Music */
+      .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+      @media (max-width:560px){.stat-grid{grid-template-columns:repeat(2,1fr)}}
+      .stat{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.02)),var(--panel2);border:1px solid var(--line);border-radius:13px;padding:12px 13px;box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 6px 16px rgba(0,0,0,.05)}
+      .stat .n{font-family:"IBM Plex Mono",monospace;font-size:22px;font-weight:700;line-height:1.05;background:linear-gradient(180deg,var(--ink),var(--ink) 60%,var(--gold) 140%);-webkit-background-clip:text;background-clip:text;color:transparent}
+      .stat .l{font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin-top:5px;line-height:1.35}
+      /* Live play counts — Spotify monthly listeners + SoundCloud plays,
+         refreshed daily from the public artist pages */
+      .live-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+      .stat,.wx-cell,.chip{transition:border-color .35s cubic-bezier(.22,1,.36,1),box-shadow .35s cubic-bezier(.22,1,.36,1),transform .35s cubic-bezier(.22,1,.36,1)}
+      .stat:hover,.wx-cell:hover{border-color:var(--gold-bright);box-shadow:0 0 28px rgba(204,255,0,.45),0 0 56px rgba(204,255,0,.18),inset 0 1px 0 rgba(255,255,255,.30);transform:translateY(-1px)}
+      .rel-list{list-style:none;margin:0;padding:0}
+      .rel-list li{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line);align-items:baseline}
+      .rel-list li:first-child{border-top:none;padding-top:2px}
+      .rel-date{flex:none;font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:700;background:var(--gold-grad-soft);color:#142604;border:1px solid rgba(245,255,179,.55);border-radius:8px;padding:5px 8px;min-width:64px;text-align:center;box-shadow:0 0 12px rgba(204,255,0,.20),inset 0 1px 0 rgba(255,255,255,.65)}
+      .rel-body{min-width:0}
+      .rel-title{font-weight:800;font-size:14.5px;line-height:1.32;letter-spacing:-.005em}
+      .rel-sub{font-size:12.5px;color:var(--ink2);font-weight:600;line-height:1.5;margin-top:2px}
+      .suite{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
+      .chip{border:1px solid var(--line2);border-radius:999px;padding:8px 14px;font-size:12px;font-weight:800;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.02)),var(--panel);box-shadow:inset 0 1px 0 rgba(255,255,255,.24)}
+      .chip b{color:var(--gold);background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+      /* Music equalizer — bars bouncing like a live beat, in the panel header */
+      .eq{display:flex;align-items:flex-end;gap:3.5px;height:20px;flex:none;filter:drop-shadow(0 0 14px rgba(204,255,0,.75)) drop-shadow(0 0 28px rgba(204,255,0,.30))}
+      .eq i{display:block;width:4.5px;border-radius:3px 3px 1px 1px;background:linear-gradient(180deg,var(--gold-light),var(--gold-bright) 38%,var(--violet));box-shadow:inset 0 1px 0 rgba(255,255,255,.65);transform-origin:bottom;animation:eqBounce 1.05s cubic-bezier(.45,0,.25,1) infinite;will-change:transform}
+      .eq i:nth-child(1){height:55%;animation-duration:.82s}
+      .eq i:nth-child(2){height:90%;animation-duration:1.05s;animation-delay:.12s}
+      .eq i:nth-child(3){height:70%;animation-duration:.94s;animation-delay:.24s}
+      .eq i:nth-child(4){height:100%;animation-duration:1.18s;animation-delay:.06s}
+      .eq i:nth-child(5){height:62%;animation-duration:.88s;animation-delay:.3s}
+      .eq i:nth-child(6){height:84%;animation-duration:1.1s;animation-delay:.18s}
+      .eq i:nth-child(7){height:48%;animation-duration:.97s;animation-delay:.36s}
+      @keyframes eqBounce{0%,100%{transform:scaleY(.32)}38%{transform:scaleY(1)}62%{transform:scaleY(.58)}78%{transform:scaleY(.88)}}
+
+      /* News */
+      .news-list{list-style:none;margin:0;padding:0}
+      .news-list li{padding:11px 0;border-top:1px solid var(--line)}
+      .news-list li:first-child{border-top:none;padding-top:2px}
+      .news-cat{font-size:10.5px;font-weight:900;letter-spacing:.13em;text-transform:uppercase;color:var(--teal)}
+      .news-cat.music{color:var(--violet)} .news-cat.markets{color:var(--gold)}
+      .news-h{font-weight:800;font-size:15.5px;line-height:1.36;margin:3px 0 3px;letter-spacing:-.008em}
+      .news-h a{color:inherit;text-decoration:none;padding:2px 0}
+      .news-h a:hover{text-decoration:underline;text-decoration-color:var(--gold-bright);text-decoration-thickness:2px;text-underline-offset:3px}
+      .news-p{font-size:13px;color:var(--ink2);font-weight:500;line-height:1.5;margin:0}
+      .news-src{font-size:11.5px;color:var(--ink3);font-weight:700;margin-top:4px}
+
+      /* Politics & War */
+      .pol-grid{display:grid;grid-template-columns:1fr;gap:10px}
+      .pol-col-title{font-size:11px;font-weight:900;letter-spacing:.15em;text-transform:uppercase;color:var(--ink3);padding-bottom:7px;border-bottom:2px solid var(--line2);margin-bottom:2px}
+      .pol-col-title b{color:var(--down)}
+      .news-cat.war{color:var(--down)} .news-cat.ottawa{color:var(--gold)}
+
+      /* Ticker */
+      .ticker{margin-top:18px;border:1px solid rgba(204,255,0,.62);background:linear-gradient(180deg,rgba(204,255,0,.06),rgba(0,0,0,.35)),#000000;color:#f4f2ea;border-radius:14px;overflow:hidden;box-shadow:0 0 38px rgba(204,255,0,.32),0 0 72px rgba(204,255,0,.12),inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 42px rgba(204,255,0,.10);backdrop-filter:blur(12px)}
+      .ticker-track{display:flex;gap:0;width:max-content;animation:tick 52s linear infinite;padding:11px 0}
+      .ticker span{font-family:"IBM Plex Mono",monospace;font-size:12.5px;font-weight:600;padding:0 22px;white-space:nowrap;color:#d4eda6}
+      .ticker span b{color:#f5ffb3;letter-spacing:.04em}
+      .ticker .dn{color:#ff7a8a} .ticker .up{color:#2ee6a8}
+      @keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+      .sources{margin-top:14px;font-size:11.5px;color:var(--ink3);font-weight:600;line-height:1.6}
+
+      /* ---------- TV ---------- */
+      html[data-hatch-target="tv"]{color-scheme:dark;
+        --bg:#000000;--bg2:#010200;--panel:rgba(3,5,0,.88);--panel2:rgba(8,13,1,.92);
+        --ink:#f7ffb8;--ink2:#d4eda6;--ink3:#93ad78;
+        --line:rgba(204,255,0,.30);--line2:rgba(204,255,0,.55);
+        --gold:#ccff00;--gold-bright:#e0ff4d;--gold-light:#eeff80;--gold-pale:#f5ffb3;--gold-deep:#9ae600;--gold-bg:#0a1600;
+        --gold-grad:linear-gradient(105deg,#2a4400 0%,#bfff00 20%,#ccff00 40%,#f5ffb3 50%,#ccff00 60%,#bfff00 80%,#2a4400 100%);
+        --gold-grad-soft:linear-gradient(135deg,#f5ffb3 0%,#e0ff4d 28%,#ccff00 58%,#9ae600 100%);
+        --up:#2effb2;--up-bg:#021a0f;--down:#ff4d6d;--down-bg:#1f050c;
+        --teal:#2eeeff;--teal-bg:#02181e;--amber:#ffbe2e;--amber-bg:#1c1200;--violet:#b39dff;--neon:#ccff00;
+        --halo-gold:rgba(204,255,0,.26);--halo-cyan:rgba(46,238,255,.10);
+        --grid-line:rgba(204,255,0,.055);
+        --glow-gold:0 0 38px rgba(204,255,0,.85),0 0 96px rgba(204,255,0,.36),0 0 150px rgba(191,255,0,.18);
+        --shadow:0 18px 44px rgba(0,0,0,.92),0 0 48px rgba(204,255,0,.18),inset 0 1px 0 rgba(255,255,255,.10);
+        --shadow-panel:0 22px 52px rgba(0,0,0,.94),0 0 0 1px rgba(204,255,0,.14) inset,0 1px 0 rgba(255,255,255,.10) inset,0 0 52px rgba(204,255,0,.14),inset 0 0 36px rgba(204,255,0,.05);
+      }
+      html[data-hatch-target="tv"] body{background-color:#000000;color:#f7ffb8}
+      html[data-hatch-target="tv"] .wrap{max-width:none;height:100vh;padding:27px 48px 27px;display:flex;flex-direction:column;overflow:hidden}
+      html[data-hatch-target="tv"] .clockbar{padding-bottom:4px;border-bottom-width:2px;gap:6px 12px;align-items:center;flex-wrap:nowrap}
+      html[data-hatch-target="tv"] .clock-left{display:flex;align-items:center;gap:16px}
+      html[data-hatch-target="tv"] .brandmark{width:28px;height:28px;font-size:11px}
+      html[data-hatch-target="tv"] .brandname{font-size:13px}
+      html[data-hatch-target="tv"] .clock{font-size:29px;margin-top:0}
+      html[data-hatch-target="tv"] .night-btn{width:34px;height:34px;min-height:34px}
+      html[data-hatch-target="tv"] .night-btn svg{width:16px;height:16px}
+      html[data-hatch-target="tv"] .brandsub,html[data-hatch-target="tv"] .loc,html[data-hatch-target="tv"] .dateline{display:none}
+      html[data-hatch-target="tv"] .pill{padding:5px 11px;font-size:11.5px}
+      html[data-hatch-target="tv"] .release{margin-top:2px;padding:2px 12px;gap:6px 14px}
+      html[data-hatch-target="tv"] .release h2{font-size:16.5px}
+      html[data-hatch-target="tv"] .release p{display:none}
+      html[data-hatch-target="tv"] .countdown .num{font-size:21px}
+      html[data-hatch-target="tv"] .countdown .lbl{display:none}
+      /* TV: the glass countdown capsule is desktop dressing — strip it back
+         to bare numbers so the release bar stays one slim line and the
+         grid below keeps its full height */
+      html[data-hatch-target="tv"] .countdown{padding:0;background:none;border:none;box-shadow:none;backdrop-filter:none}
+      html[data-hatch-target="tv"] .paper{flex:none}
+      html[data-hatch-target="tv"] .paper .v{line-height:1.15}
+      html[data-hatch-target="tv"] table.mkt{flex:none}
+      html[data-hatch-target="tv"] .filters{margin:1px 0 2px;gap:6px}
+      html[data-hatch-target="tv"] .filters button{padding:2px 12px;min-height:1.65rem;font-size:12.5px}
+      /* Tasks on TV: one slim strip — task titles only, each on a single
+         line clipped with an ellipsis like the TV headlines; the full
+         wording (title + detail) stays on the desktop and phone views */
+      html[data-hatch-target="tv"] .tasks{flex:none;padding:2px 12px;margin-bottom:4px;gap:4px 14px;flex-wrap:nowrap;align-items:center;animation:none}
+      html[data-hatch-target="tv"] .task-d{display:none}
+      html[data-hatch-target="tv"] .tasks .p-title{font-size:12.5px;letter-spacing:.13em;padding-top:0;white-space:nowrap}
+      html[data-hatch-target="tv"] .task-list{flex-wrap:nowrap;gap:4px 14px;min-width:0}
+      html[data-hatch-target="tv"] .task-list li{flex:1 1 0;gap:7px;align-items:center;min-width:0}
+      html[data-hatch-target="tv"] .task-list li>div{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;min-width:0}
+      html[data-hatch-target="tv"] .task-num{width:18px;height:18px;border-radius:5px;font-size:11px;margin-top:0}
+      html[data-hatch-target="tv"] .task-t{font-size:12.5px;line-height:1.25}
+      html[data-hatch-target="tv"] .task-d{font-size:11.5px;line-height:1.25}
+      html[data-hatch-target="tv"] .tasks-stamp{display:none}
+      /* TV grid: fine 6-row packing so every panel fits at big, room-readable sizes.
+         Left column Trading over Music, centre column Weather full height,
+         right column Politics over News over War. */
+      html[data-hatch-target="tv"] .grid{flex:1;min-height:0;gap:5px;grid-template-columns:repeat(12,1fr);grid-template-rows:repeat(6,1fr)}
+      html[data-hatch-target="tv"] .panel{padding:8px 11px;overflow:hidden;animation:none}
+      html[data-hatch-target="tv"] [data-panel="trading"]{grid-column:1/5;grid-row:1/4}
+      html[data-hatch-target="tv"] [data-panel="weather"]{grid-column:5/9;grid-row:1/7}
+      html[data-hatch-target="tv"] [data-panel="politics"]{grid-column:9/13;grid-row:1/3}
+      html[data-hatch-target="tv"] [data-panel="war"]{grid-column:9/13;grid-row:3/5}
+      html[data-hatch-target="tv"] [data-panel="news"]{grid-column:9/13;grid-row:5/7}
+      html[data-hatch-target="tv"] [data-panel="music"]{grid-column:1/5;grid-row:4/7}
+      html[data-hatch-target="tv"] .p-head{margin-bottom:2px}
+      html[data-hatch-target="tv"] .p-title{font-size:12.5px;letter-spacing:.13em}
+      html[data-hatch-target="tv"] .p-asof{display:none}
+      html[data-hatch-target="tv"] .ticker,html[data-hatch-target="tv"] .sources,html[data-hatch-target="tv"] .p-foot{display:none}
+      /* Trading on TV: big prices, table + paper book fully visible.
+         Row budget (panel ≈ 288px wide, ~272px inside padding): symbol
+         ~62px + spark ~36px + price ~76px + day badge ~68px + gaps —
+         the spark column stays narrow so the full day badge
+         (+1.64% / +1.47% / −1.43% / −0.23%) always fits unclipped. */
+      html[data-hatch-target="tv"] [data-panel="trading"]{padding-left:8px;padding-right:8px}
+      html[data-hatch-target="tv"] .mkt-note,html[data-hatch-target="tv"] .bars{display:none}
+      html[data-hatch-target="tv"] table.mkt th{display:none}
+      html[data-hatch-target="tv"] table.mkt td{padding:1px 0}
+      html[data-hatch-target="tv"] .sym{font-size:14.5px;white-space:nowrap}
+      html[data-hatch-target="tv"] .sym small{display:none}
+      html[data-hatch-target="tv"] .spark{width:32px;height:11px}
+      html[data-hatch-target="tv"] .spark polyline{stroke-width:1.8}
+      html[data-hatch-target="tv"] .d30{display:none}
+      html[data-hatch-target="tv"] td.spark-cell{padding-left:2px;padding-right:2px}
+      html[data-hatch-target="tv"] .px{font-size:15.5px;white-space:nowrap}
+      html[data-hatch-target="tv"] .chg{font-size:12px;min-width:0;padding:2px 5px;white-space:nowrap}
+      html[data-hatch-target="tv"] .chg.up{text-shadow:0 0 12px rgba(46,230,168,.55)}
+      html[data-hatch-target="tv"] .chg.down{text-shadow:0 0 12px rgba(255,93,115,.55)}
+      html[data-hatch-target="tv"] .paper{margin-top:5px;padding:4px 6px;gap:4px;align-items:center;flex-wrap:nowrap}
+      html[data-hatch-target="tv"] .paper .t{font-size:9px;white-space:nowrap}
+      html[data-hatch-target="tv"] .paper .v{font-size:16.5px;white-space:nowrap}
+      html[data-hatch-target="tv"] .paper .d{display:none}
+      /* Weather on TV: full height — alert, feels-like, detail grid, hourly and tomorrow all shown, big */
+      html[data-hatch-target="tv"] [data-panel="weather"]{padding:5px 11px}
+      html[data-hatch-target="tv"] .alert{display:block;font-size:10.5px;line-height:1.25;padding:2px 7px;margin-bottom:2px}
+      html[data-hatch-target="tv"] .alert .tag{display:inline-block;margin:0 7px 0 0;vertical-align:top;font-size:9.5px;padding:2px 6px}
+      html[data-hatch-target="tv"] .wx-now{gap:12px;flex-wrap:nowrap}
+      html[data-hatch-target="tv"] .wx-scene{width:42px;height:37px}
+      html[data-hatch-target="tv"] .wx-temp{font-size:40px}
+      html[data-hatch-target="tv"] .wx-cond{font-size:17.5px}
+      html[data-hatch-target="tv"] .wx-feels{font-size:10.5px;line-height:1.3;margin-top:2px}
+      html[data-hatch-target="tv"] .wx-grid{grid-template-columns:1fr 1fr;gap:4px;margin-top:1px}
+      html[data-hatch-target="tv"] .wx-cell{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:2px 7px}
+      html[data-hatch-target="tv"] .wx-cell .k{font-size:8.5px}
+      html[data-hatch-target="tv"] .wx-cell .v{font-size:12px;margin-top:0;white-space:nowrap}
+      html[data-hatch-target="tv"] .hourly{display:flex;gap:4px;margin-top:1px;flex-wrap:nowrap}
+      html[data-hatch-target="tv"] .hour{padding:3px 1px;display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;column-gap:4px;flex:1 1 0;min-width:0;overflow:hidden}
+      html[data-hatch-target="tv"] .hour:nth-child(n+5){display:none}
+      html[data-hatch-target="tv"] .hour .h{font-size:9px;white-space:nowrap}
+      html[data-hatch-target="tv"] .hour .t{font-size:13px;margin:0}
+      /* TV hourly conditions wrap to two lines instead of clipping:
+         "Partly cloudy" and "Snow shwrs · 1.5 cm" are wider than one
+         ~58px box at any readable size, so they break after the first
+         word rather than losing their first/last characters */
+      html[data-hatch-target="tv"] .hour .r{font-size:9px;line-height:1.25;white-space:normal;flex-basis:100%;text-align:center;overflow-wrap:break-word}
+      html[data-hatch-target="tv"] .wx-tomorrow{display:flex;margin-top:2px;padding-top:2px;gap:3px 10px}
+      html[data-hatch-target="tv"] .wx-tomorrow .d1{font-size:12.5px;white-space:nowrap}
+      html[data-hatch-target="tv"] .wx-tomorrow .d2{font-size:10px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+      /* Music on TV */
+      html[data-hatch-target="tv"] .stat-grid{grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:4px}
+      html[data-hatch-target="tv"] .live-stats{gap:5px;margin-bottom:2px}
+      /* TV: the play-count strip runs compact so the Music panel's
+         release list keeps its full room inside the screen */
+      html[data-hatch-target="tv"] [data-panel="music"]{padding-top:4px;padding-bottom:4px}
+      html[data-hatch-target="tv"] [data-panel="music"] .p-head{margin-bottom:0}
+      html[data-hatch-target="tv"] [data-panel="music"] .eq{height:16px}
+      html[data-hatch-target="tv"] .live-stats .stat{padding:2px 6px}
+      html[data-hatch-target="tv"] .live-stats .stat .n{font-size:14px}
+      html[data-hatch-target="tv"] .live-stats .stat .l{font-size:8.5px;letter-spacing:.03em;margin-top:1px;line-height:1.15}
+      html[data-hatch-target="tv"] .stat-grid{margin-bottom:2px}
+      html[data-hatch-target="tv"] .stat{padding:2px 6px}
+      html[data-hatch-target="tv"] .stat .n{font-size:15px}
+      html[data-hatch-target="tv"] .stat .l{font-size:9px;margin-top:2px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+      html[data-hatch-target="tv"] .rel-list li{padding:1px 0;gap:8px}
+      html[data-hatch-target="tv"] .rel-list li:nth-child(n+3){display:none}
+      html[data-hatch-target="tv"] .rel-title{font-size:13px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      html[data-hatch-target="tv"] .rel-sub{display:none}
+      html[data-hatch-target="tv"] .rel-date{font-size:10.5px;min-width:48px;padding:2px 5px}
+      html[data-hatch-target="tv"] .suite{display:none}
+      /* News, Politics & War on TV: two big headlines per panel, categories and
+         summaries trimmed on TV only so the headlines stay room-readable */
+      html[data-hatch-target="tv"] .news-list li{padding:1px 0}
+      html[data-hatch-target="tv"] .news-list li:nth-child(n+3){display:none}
+      /* News keeps four slots on TV (Misfits, KSI, GTA 6, World) and
+         Politics keeps three (National Post, Toronto Sun, U.S.) — their
+         headlines are written short so they fit the cells at this size */
+      html[data-hatch-target="tv"] [data-panel="news"] .news-list li:nth-child(-n+4),
+      html[data-hatch-target="tv"] [data-panel="politics"] .news-list li:nth-child(3){display:list-item}
+      html[data-hatch-target="tv"] [data-panel="news"] .news-h,
+      html[data-hatch-target="tv"] [data-panel="politics"] .news-h{font-size:12.5px}
+      html[data-hatch-target="tv"] [data-panel="news"] .news-h{font-size:10px;line-height:1.02}
+      html[data-hatch-target="tv"] [data-panel="news"]{padding-top:5px;padding-bottom:5px}
+      html[data-hatch-target="tv"] [data-panel="news"] .news-list li{padding:0}
+      html[data-hatch-target="tv"] [data-panel="news"] .p-head{margin-bottom:0}
+      html[data-hatch-target="tv"] .news-h{font-size:13.5px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+      html[data-hatch-target="tv"] .news-cat,html[data-hatch-target="tv"] .news-p,html[data-hatch-target="tv"] .news-src{display:none}
+      html[data-hatch-target="tv"] .pol-col-title{display:none}
+      html[data-hatch-target="tv"] button:focus-visible,html[data-hatch-target="tv"] a:focus-visible{outline:4px solid #ccff00;outline-offset:3px}
+
+      /* ---------- Desktop + tablet fit: board scaled to viewport, floored at 0.8 ---------- */
+      @media (min-width:600px){
+        html.fit body{height:100vh;height:100dvh;overflow:hidden}
+        html.fit.fit-scroll body{height:auto;min-height:100vh;min-height:100dvh;overflow-y:auto;overflow-x:hidden}
+        html.fit .wrap{transform-origin:top left;padding:10px 20px;display:flex;flex-direction:column}
+        html.fit.fit-scroll .wrap{height:auto!important}
+        /* Keep the two-column board on tablet instead of stacking, so it scales proportionally */
+        html.fit .span7{grid-column:span 7}
+        html.fit .span5{grid-column:span 5}
+        html.fit .span6{grid-column:span 6}
+        html.fit .span12{grid-column:span 12}
+        html.fit .span4{grid-column:span 4}
+        html.fit .tall{grid-row:span 2}
+        html.fit .clockbar{padding-bottom:7px;gap:10px 22px}
+        html.fit .brandmark{width:34px;height:34px;font-size:13px}
+        html.fit .brandname{font-size:16px}
+        html.fit .brandsub{font-size:14px}
+        html.fit .clock{font-size:85px;margin-top:4px}
+        html.fit .dateline{margin-top:5px;font-size:17px}
+        html.fit .pill{padding:6px 12px;font-size:14px}
+        html.fit .loc{font-size:15px;line-height:1.5}
+        html.fit .release{margin-top:10px;padding:11px 19px;gap:10px 20px}
+        html.fit .release h2{font-size:30px}
+        html.fit .release p{margin-top:3px;font-size:17px;line-height:1.45}
+        html.fit .countdown .num{font-size:42px}
+        html.fit .countdown .lbl{margin-top:3px;font-size:12px}
+        html.fit .filters{margin:8px 0 6px}
+        html.fit .filters button{padding:7px 16px;min-height:2.5rem;font-size:16px}
+        html.fit .grid{gap:10px;flex:1 1 auto;min-height:0;align-content:stretch}
+        html.fit.fit-fill .grid{grid-template-rows:1fr 1fr}
+        html.fit .clockbar,html.fit .release,html.fit .filters,html.fit .tasks,html.fit .ticker,html.fit .sources{flex:none}
+        html.fit .tasks{padding:9px 18px;margin-bottom:8px;gap:6px 24px}
+        html.fit .tasks .p-title{font-size:15px}
+        html.fit .task-list{gap:6px 26px}
+        html.fit .task-num{width:24px;height:24px;font-size:13px}
+        html.fit .task-t{font-size:18px}
+        html.fit .task-d{font-size:15.5px;line-height:1.4}
+        /* Panels stretch to fill the full viewport height — inner content
+           spreads vertically so the taller panels don't just leave blank
+           space at their bottoms. */
+        html.fit .news-list{flex:1 1 auto;display:flex;flex-direction:column;justify-content:space-evenly}
+        html.fit .news-list li{flex:0 1 auto}
+        html.fit .rel-list{flex:1 1 auto;display:flex;flex-direction:column;justify-content:space-evenly}
+        html.fit table.mkt{flex:1 1 auto}
+        html.fit [data-panel="weather"]{justify-content:flex-start}
+        html.fit .wx-grid{flex:1 1 auto;align-content:space-evenly}
+        html.fit .paper{margin-top:auto}
+        /* Desktop columns: Trading/Music left, Weather/News centre,
+           Politics over War in the right column */
+        html.fit [data-panel="trading"]{grid-column:1/5;grid-row:1}
+        html.fit [data-panel="weather"]{grid-column:5/9;grid-row:1}
+        html.fit [data-panel="politics"]{grid-column:9/13;grid-row:1}
+        html.fit [data-panel="music"]{grid-column:1/5;grid-row:2}
+        html.fit [data-panel="news"]{grid-column:5/9;grid-row:2}
+        html.fit [data-panel="war"]{grid-column:9/13;grid-row:2}
+        html.fit .panel{padding:13px 20px;animation:none}
+        html.fit .p-head{margin-bottom:7px}
+        html.fit .p-title{font-size:15px}
+        html.fit .p-asof{font-size:13px}
+        /* Trimmed on the fit desktop view only (as on TV) to make room
+           for room-readable type: day-moves bars, panel footnotes and
+           news summaries. Content stays in the page and on other views. */
+        html.fit .bars{display:none}
+        html.fit .p-foot{display:none}
+        html.fit .news-p{display:none}
+        /* Trimmed harder on the fit desktop view so the big type fits one
+           screen with no scrolling at the scaler floor: banner summary,
+           panel summary paragraphs and secondary rows go, and news-style
+           panels plus the release list cap at two entries — the same caps
+           TV uses. Everything stays in the page and on the phone and
+           non-fit views; source lines stay visible. The moving ticker
+           stays on the fit view too, kept slim (below) so the board
+           still fits one screen. */
+        html.fit .release p{display:none}
+        html.fit .countdown .lbl{display:none}
+        html.fit .mkt-note{display:none}
+        html.fit .sym small{display:none}
+        html.fit .paper .d{display:none}
+        html.fit .wx-tomorrow{display:none}
+        html.fit .hourly{display:none}
+        html.fit .wx-cell:nth-child(n+4){display:none}
+        html.fit .suite{display:none}
+        html.fit .news-cat{display:none}
+        html.fit .pol-col-title{display:none}
+        html.fit .news-list li:nth-child(n+3){display:none}
+        /* News keeps four slots on the fit board (Misfits, KSI, GTA 6,
+           World) and Politics keeps three (National Post, Toronto Sun,
+           U.S.) — headlines for those panels are written short and set a
+           touch smaller so all of them stay on the one screen */
+        html.fit [data-panel="news"] .news-list li:nth-child(-n+4),
+        html.fit [data-panel="politics"] .news-list li:nth-child(3){display:list-item}
+        html.fit [data-panel="news"] .news-h,
+        html.fit [data-panel="politics"] .news-h{font-size:21px;line-height:1.22}
+        html.fit [data-panel="news"] .news-list li,
+        html.fit [data-panel="politics"] .news-list li{padding:5px 0}
+        html.fit .rel-list li:nth-child(n+3){display:none}
+        html.fit .rel-sub{display:none}
+        html.fit .mkt-note{font-size:19px;line-height:1.45;margin-bottom:10px}
+        html.fit table.mkt th{padding-bottom:4px;font-size:13px}
+        html.fit table.mkt td{padding:5px 0}
+        html.fit .sym{font-size:20px}
+        html.fit .sym small{font-size:14px}
+        html.fit .spark{width:58px;height:21px}
+        html.fit .d30{display:none}
+        html.fit td.spark-cell{padding-left:6px}
+        html.fit .px{font-size:25px}
+        html.fit .chg{font-size:17px;min-width:112px;padding:5px 9px}
+        html.fit .paper{margin-top:8px;padding:8px 12px}
+        html.fit .paper .t{font-size:13px}
+        html.fit .paper .v{font-size:24px}
+        html.fit .paper .d{font-size:15px;line-height:1.45}
+        html.fit .alert{padding:8px 12px;font-size:15px;margin-bottom:10px;line-height:1.4}
+        html.fit .wx-now{gap:16px}
+        html.fit .wx-temp{font-size:72px}
+        html.fit .wx-cond{font-size:24px}
+        html.fit .wx-feels{font-size:17px;line-height:1.45}
+        html.fit .wx-grid{gap:7px;margin-top:8px}
+        html.fit .wx-cell{padding:6px 10px}
+        html.fit .wx-cell .k{font-size:12px}
+        html.fit .wx-cell .v{font-size:19px;margin-top:2px}
+        html.fit .hourly{gap:6px;margin-top:9px}
+        html.fit .hour{padding:7px 5px}
+        html.fit .hour .h{font-size:12px}
+        html.fit .hour .t{font-size:18px}
+        html.fit .hour .r{font-size:13px}
+        html.fit .wx-tomorrow{margin-top:11px;padding-top:11px}
+        html.fit .wx-tomorrow .d1{font-size:18px}
+        html.fit .wx-tomorrow .d2{font-size:16px;line-height:1.45}
+        html.fit .stat-grid{gap:7px;margin-bottom:12px}
+        html.fit .live-stats{gap:7px;margin-bottom:10px}
+        html.fit .stat{padding:7px 10px}
+        html.fit .stat .n{font-size:28px}
+        html.fit .stat .l{font-size:12.5px;margin-top:3px}
+        html.fit .rel-list li{padding:6px 0;gap:11px}
+        html.fit .rel-title{font-size:20px;line-height:1.35}
+        html.fit .rel-sub{font-size:17px;line-height:1.45;margin-top:2px}
+        html.fit .rel-date{font-size:13px;min-width:62px;padding:4px 7px}
+        html.fit .suite{margin-top:11px;gap:7px}
+        html.fit .chip{padding:6px 12px;font-size:14px}
+        html.fit .news-list li{padding:7px 0}
+        html.fit .news-cat{font-size:13px}
+        html.fit .news-h{font-size:23px;line-height:1.28;margin:3px 0}
+        html.fit .news-p{font-size:19px;line-height:1.45}
+        html.fit .news-src{font-size:13.5px;margin-top:3px}
+        html.fit .pol-grid{gap:10px}
+        html.fit .pol-col-title{font-size:13.5px;padding-bottom:6px}
+        html.fit .ticker{margin-top:8px}
+        html.fit .ticker-track{padding:5px 0}
+        html.fit .ticker span{font-size:13px}
+        html.fit .sources{margin-top:6px;font-size:13px;line-height:1.5}
+      }
+
+      /* ---------- Tablet / split-view fit (iPad, narrow windows) ----------
+         Between phone and full desktop the fit board's three columns get
+         too narrow for desktop-sized type: the trading table (symbol +
+         sparkline + price + day badge) overflowed its column and was
+         clipped off the right edge, and the taller board overflowed the
+         bottom. This tier compacts type, padding and the trading table
+         (sparkline column kept, but shrunk to a small 42px wave here —
+         between TV's 32px trim and the desktop 58px — with tighter
+         price/badge sizing to pay for it) so
+         the whole board fits the screen again at iPad widths — including
+         when the Muse sidebar leaves only part of the screen for the
+         board — and on short desktop windows. */
+      @media (min-width:600px) and (max-width:1150px), (min-width:600px) and (max-height:860px){
+        html.fit .wrap{padding:8px 14px}
+        html.fit .clockbar{padding-bottom:5px;gap:8px 16px}
+        html.fit .brandmark{width:30px;height:30px;font-size:12px}
+        html.fit .brandname{font-size:14px}
+        html.fit .brandsub{font-size:12px}
+        html.fit .clock{font-size:58px;margin-top:3px}
+        html.fit .lava-glass{height:80px}
+        html.fit .lava-lamp:nth-child(even) .lava-glass{height:72px}
+        html.fit .lava-lamp:nth-child(3n) .lava-glass{height:86px}
+        html.fit .dateline{margin-top:4px;font-size:14.5px}
+        html.fit .pill{padding:5px 10px;font-size:12px}
+        html.fit .loc{font-size:13px;line-height:1.45}
+        html.fit .release{margin-top:8px;padding:9px 14px;gap:8px 16px}
+        html.fit .release h2{font-size:22px}
+        html.fit .countdown .num{font-size:32px}
+        html.fit .filters{margin:6px 0 5px}
+        html.fit .filters button{padding:6px 12px;min-height:2.25rem;font-size:13.5px}
+        html.fit .tasks{padding:7px 14px;margin-bottom:6px;gap:5px 20px}
+        html.fit .tasks .p-title{font-size:13px}
+        html.fit .task-num{width:22px;height:22px;font-size:12px}
+        html.fit .task-t{font-size:15px}
+        html.fit .task-d{font-size:13px;line-height:1.4}
+        html.fit .grid{gap:8px}
+        html.fit .panel{padding:10px 12px}
+        html.fit .p-head{margin-bottom:5px}
+        html.fit .p-title{font-size:12.5px;letter-spacing:.11em}
+        html.fit .p-asof{display:none}
+        html.fit table.mkt th{font-size:11px;padding-bottom:3px}
+        html.fit table.mkt td{padding:4px 0}
+        html.fit .sym{font-size:15px}
+        html.fit .spark{width:42px;height:15px}
+        html.fit .spark polyline{stroke-width:1.6}
+        html.fit td.spark-cell{padding-left:3px;padding-right:1px}
+        html.fit th.spark-th{padding-left:3px;padding-right:1px}
+        html.fit .px{font-size:16px}
+        html.fit .chg{font-size:12px;min-width:70px;padding:4px 4px}
+        html.fit .paper{margin-top:6px;padding:6px 10px}
+        html.fit .paper .t{font-size:11px}
+        html.fit .paper .v{font-size:19px}
+        html.fit .alert{padding:7px 10px;font-size:13px;margin-bottom:8px;line-height:1.4}
+        html.fit .wx-now{gap:12px}
+        html.fit .wx-scene{width:48px;height:42px}
+        html.fit .wx-temp{font-size:54px}
+        html.fit .wx-cond{font-size:20px}
+        html.fit .wx-feels{font-size:14.5px;line-height:1.4}
+        html.fit .wx-grid{gap:6px;margin-top:6px}
+        html.fit .wx-cell{padding:5px 8px}
+        html.fit .wx-cell .k{font-size:10.5px}
+        html.fit .wx-cell .v{font-size:16px;margin-top:2px}
+        html.fit .stat-grid{gap:6px;margin-bottom:9px}
+        html.fit .stat{padding:6px 8px}
+        html.fit .stat .n{font-size:21px}
+        html.fit .stat .l{font-size:10.5px;margin-top:2px}
+        html.fit .rel-list li{padding:5px 0;gap:9px}
+        html.fit .rel-title{font-size:16.5px;line-height:1.3}
+        html.fit .rel-date{font-size:11.5px;min-width:54px;padding:3px 6px}
+        html.fit .news-list li{padding:5px 0}
+        html.fit .news-h{font-size:18.5px;line-height:1.25;margin:2px 0}
+        html.fit .news-src{font-size:12px;margin-top:2px}
+        html.fit .ticker{margin-top:6px}
+        html.fit .ticker-track{padding:4px 0}
+        html.fit .ticker span{font-size:12px}
+        html.fit .sources{margin-top:5px;font-size:11.5px;line-height:1.45}
+      }
+
+      /* ---------- Phone: made-for-mobile stacked board, big readable text, natural scroll ---------- */
+      @media (max-width:599px){
+        .wrap{padding:18px 14px 36px}
+        .clockbar{flex-direction:column;align-items:flex-start;gap:12px;padding-bottom:14px}
+        .clock{font-size:54px;margin-top:8px}
+        .dateline{font-size:15.5px;line-height:1.45}
+        .clock-right{align-items:flex-start;width:100%}
+        .pillrow{flex-wrap:wrap}
+        .pill{font-size:12.5px;line-height:1.4}
+        .loc{text-align:left;font-size:13.5px;line-height:1.55}
+        .release{flex-direction:column;align-items:flex-start;padding:18px 16px;gap:12px}
+        .release h2{font-size:21px}
+        .release p{font-size:14px}
+        .countdown{text-align:left}
+        .countdown .num{font-size:32px}
+        .filters{gap:7px;margin:14px 0 12px}
+        .filters button{flex:1 1 29%;padding:10px 6px;font-size:13px}
+        .tasks{padding:14px 16px;margin-bottom:14px;gap:10px}
+        .task-list{flex:1 1 100%}
+        .task-list li{flex:1 1 100%}
+        .task-t{font-size:15px}
+        .task-d{font-size:13.5px;line-height:1.5}
+        .grid{display:flex;flex-direction:column;gap:14px}
+        .panel{padding:18px 16px}
+        [data-panel="trading"]{order:1}
+        [data-panel="music"]{order:2}
+        [data-panel="weather"]{order:3}
+        [data-panel="news"]{order:4}
+        [data-panel="politics"]{order:5}
+        [data-panel="war"]{order:6}
+        .p-head{flex-wrap:wrap;margin-bottom:10px}
+        .p-title{font-size:13px}
+        .p-asof{font-size:12px}
+        .mkt-note{font-size:14.5px;line-height:1.55}
+        table.mkt td{padding:9px 0}
+        .sym{font-size:16px}
+        .sym small{font-size:12px}
+        .px{font-size:15.5px}
+        .spark{width:60px;height:21px}
+        .d30{font-size:10px}
+        td.spark-cell{padding-left:4px}
+        .chg{font-size:12.5px;min-width:80px;padding:5px 6px}
+        .paper .v{font-size:19px}
+        .paper .d{font-size:13px;line-height:1.45}
+        .alert{font-size:13.5px}
+        .wx-temp{font-size:58px}
+        .wx-cond{font-size:19px}
+        .wx-feels{font-size:13.5px}
+        .wx-grid{grid-template-columns:repeat(2,1fr);gap:7px}
+        .wx-cell .v{font-size:15.5px}
+        .hour{flex:1 1 29%;padding:8px 4px}
+        .hour .t{font-size:15.5px}
+        .wx-tomorrow .d1{font-size:14.5px}
+        .wx-tomorrow .d2{font-size:13.5px}
+        .stat-grid{grid-template-columns:repeat(2,1fr);gap:7px}
+        .stat .n{font-size:23px}
+        .stat .l{font-size:11px}
+        .rel-title{font-size:15.5px}
+        .rel-sub{font-size:13px;line-height:1.5}
+        .suite .chip{font-size:12.5px;padding:8px 12px}
+        .news-h{font-size:16.5px;line-height:1.4}
+        .news-p{font-size:13.5px;line-height:1.55}
+        .pol-col-title{font-size:12px}
+        .ticker span{font-size:12.5px}
+        .sources{font-size:12px}
+      }
+
+      /* ---------- Livelier motion layer ----------
+         Added on top of the existing animations (equalizer, weather scene,
+         sparkline draw, countdown glow). Everything here animates only
+         transform, opacity, filter, border-color or box-shadow, so no
+         layout size ever changes and the TV / fit boards cannot reflow,
+         clip or scroll because of the motion. Delays stagger the pulses
+         so the board breathes out of sync instead of flashing together. */
+      body::before,body::after{content:"";position:fixed;inset:-6%;pointer-events:none;z-index:0}
+      body::before{
+        background:
+          radial-gradient(620px 320px at 18% 8%, rgba(204,255,0,.15), transparent 62%),
+          radial-gradient(720px 420px at 86% 88%, rgba(46,238,255,.09), transparent 62%),
+          radial-gradient(520px 300px at 62% 42%, rgba(204,255,0,.06), transparent 60%);
+        animation:bgDrift1 26s cubic-bezier(.45,0,.25,1) infinite alternate;
+      }
+      body::after{
+        background:
+          radial-gradient(540px 280px at 82% 12%, rgba(204,255,0,.11), transparent 62%),
+          radial-gradient(640px 360px at 8% 92%, rgba(204,255,0,.13), transparent 60%),
+          radial-gradient(420px 240px at 38% 78%, rgba(179,157,255,.05), transparent 60%);
+        animation:bgDrift2 34s cubic-bezier(.45,0,.25,1) infinite alternate;
+      }
+      @keyframes bgDrift1{from{transform:translate3d(-2.2%,-1.2%,0) scale(1);opacity:.6}to{transform:translate3d(2.4%,2%,0) scale(1.07);opacity:1}}
+      @keyframes bgDrift2{from{transform:translate3d(2%,1.6%,0) scale(1.05);opacity:1}to{transform:translate3d(-2.4%,-1.4%,0) scale(1);opacity:.55}}
+      .wrap{position:relative;z-index:1}
+
+      /* Panels breathe — a slow neon glow swell, staggered per panel */
+      @keyframes panelBreath{
+        0%,100%{box-shadow:0 22px 52px rgba(0,0,0,.88),0 0 0 1px rgba(204,255,0,.10) inset,0 1px 0 rgba(255,255,255,.10) inset,0 0 48px rgba(204,255,0,.10),inset 0 0 32px rgba(204,255,0,.04)}
+        50%{box-shadow:0 22px 52px rgba(0,0,0,.88),0 0 0 1px rgba(204,255,0,.20) inset,0 1px 0 rgba(255,255,255,.12) inset,0 0 74px rgba(204,255,0,.22),inset 0 0 46px rgba(204,255,0,.08)}
+      }
+      .panel{animation:panelIn .85s cubic-bezier(.22,1,.36,1) both,panelBreath 6.8s cubic-bezier(.45,0,.25,1) 1.2s infinite}
+      html.fit .panel,html[data-hatch-target="tv"] .panel{animation:panelBreath 6.8s cubic-bezier(.45,0,.25,1) infinite}
+      .grid>.panel:nth-child(2){animation-delay:.07s,2.2s}
+      .grid>.panel:nth-child(3){animation-delay:.14s,3.4s}
+      .grid>.panel:nth-child(4){animation-delay:.21s,1.6s}
+      .grid>.panel:nth-child(5){animation-delay:.28s,4.4s}
+      .grid>.panel:nth-child(6){animation-delay:.35s,2.8s}
+      .grid>.panel:nth-child(2)::before{animation-delay:.9s}
+      .grid>.panel:nth-child(3)::before{animation-delay:1.8s}
+      .grid>.panel:nth-child(4)::before{animation-delay:2.7s}
+      .grid>.panel:nth-child(5)::before{animation-delay:3.6s}
+      .grid>.panel:nth-child(6)::before{animation-delay:4.5s}
+      .tasks::before{animation-delay:2.1s}
+      html.fit .grid>.panel:nth-child(2),html[data-hatch-target="tv"] .grid>.panel:nth-child(2){animation-delay:2.2s}
+      html.fit .grid>.panel:nth-child(3),html[data-hatch-target="tv"] .grid>.panel:nth-child(3){animation-delay:3.4s}
+      html.fit .grid>.panel:nth-child(4),html[data-hatch-target="tv"] .grid>.panel:nth-child(4){animation-delay:1.6s}
+      html.fit .grid>.panel:nth-child(5),html[data-hatch-target="tv"] .grid>.panel:nth-child(5){animation-delay:4.4s}
+      html.fit .grid>.panel:nth-child(6),html[data-hatch-target="tv"] .grid>.panel:nth-child(6){animation-delay:2.8s}
+      .tasks{animation:panelBreath 7.6s cubic-bezier(.45,0,.25,1) .8s infinite}
+
+      /* Glowing top bars on panels, tasks strip and the clock rule pulse */
+      @keyframes topBarGlow{
+        0%,100%{opacity:.82;box-shadow:0 0 16px rgba(204,255,0,.65),0 0 38px rgba(204,255,0,.26)}
+        50%{opacity:1;box-shadow:0 0 30px rgba(204,255,0,1),0 0 66px rgba(204,255,0,.48)}
+      }
+      .panel::before,.tasks::before{animation:topBarGlow 4.8s cubic-bezier(.45,0,.25,1) infinite}
+      .clockbar::after{animation:topBarGlow 5.6s cubic-bezier(.45,0,.25,1) infinite}
+
+      /* Panel sheen softly waxes and wanes instead of sitting static */
+      @keyframes sheenBreath{0%,100%{opacity:.72}50%{opacity:1}}
+      .panel::after{animation:sheenBreath 9s cubic-bezier(.45,0,.25,1) infinite}
+
+      /* Panel title squares throb like little live indicators */
+      @keyframes sqPulse{
+        0%,100%{transform:scale(1)}
+        50%{transform:scale(1.28)}
+      }
+      .p-title .sq{animation:sqPulse 3.8s cubic-bezier(.45,0,.25,1) infinite}
+      .tasks .p-title .sq{animation-delay:1.1s}
+      [data-panel="weather"] .p-title .sq{animation-delay:.7s}
+      [data-panel="politics"] .p-title .sq{animation-delay:1.5s}
+      [data-panel="war"] .p-title .sq{animation-delay:2s}
+      [data-panel="music"] .p-title .sq{animation-delay:.4s}
+      [data-panel="news"] .p-title .sq{animation-delay:2.5s}
+
+      /* Brand: light sweeps the mark, the wordmark gradient keeps flowing,
+         and the clock glow breathes */
+      @keyframes brandSweep{0%,52%{transform:translateX(-130%) skewX(-14deg)}88%,100%{transform:translateX(130%) skewX(-14deg)}}
+      .brandmark::after{animation:brandSweep 4.6s cubic-bezier(.45,0,.25,1) infinite}
+      .brandname{background-size:230% 100%;animation:brandFlow 7s linear infinite}
+      @keyframes brandFlow{from{background-position:0% 50%}to{background-position:230% 50%}}
+      @keyframes clockBreath{
+        0%,100%{filter:drop-shadow(0 0 26px rgba(204,255,0,.45)) drop-shadow(0 0 10px rgba(204,255,0,.30)) drop-shadow(0 2px 18px rgba(0,0,0,.45))}
+        50%{filter:drop-shadow(0 0 40px rgba(204,255,0,.68)) drop-shadow(0 0 16px rgba(204,255,0,.45)) drop-shadow(0 2px 18px rgba(0,0,0,.45))}
+      }
+      .clock{animation:clockBreath 5.5s cubic-bezier(.45,0,.25,1) infinite}
+
+      /* Live dot swells as well as blinking */
+      @keyframes dotScale{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}
+      .dot{animation:pulse 2s infinite,dotScale 2s cubic-bezier(.45,0,.25,1) infinite}
+
+      /* Release banner border glow breathes; the countdown capsule rim
+         pulses in step with the number glow (kept off TV, where the
+         capsule is stripped back to bare numbers) */
+      @keyframes releaseBreath{
+        0%,100%{box-shadow:0 0 0 1px rgba(245,255,179,.22) inset,0 0 62px rgba(204,255,0,.42),0 0 110px rgba(204,255,0,.16),0 24px 54px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 84px rgba(204,255,0,.14)}
+        50%{box-shadow:0 0 0 1px rgba(245,255,179,.30) inset,0 0 88px rgba(204,255,0,.62),0 0 150px rgba(204,255,0,.26),0 24px 54px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.26),inset 0 0 104px rgba(204,255,0,.20)}
+      }
+      .release{animation:releaseBreath 5.5s cubic-bezier(.45,0,.25,1) infinite}
+      @keyframes cdBorder{
+        0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 0 34px rgba(204,255,0,.26),inset 0 0 28px rgba(204,255,0,.10)}
+        50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 58px rgba(204,255,0,.50),inset 0 0 38px rgba(204,255,0,.18)}
+      }
+      .countdown{animation:cdBorder 4.2s cubic-bezier(.45,0,.25,1) infinite}
+      html[data-hatch-target="tv"] .countdown{animation:none}
+
+      /* Snapshot pill rim glows gently */
+      @keyframes pillBreath{
+        0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 8px 22px rgba(0,0,0,.12),0 0 10px rgba(204,255,0,.14)}
+        50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 8px 22px rgba(0,0,0,.12),0 0 26px rgba(204,255,0,.38)}
+      }
+      .pill{animation:pillBreath 5.2s cubic-bezier(.45,0,.25,1) infinite}
+
+      /* Trading: day badges shimmer, sparkline end dots ping, the paper
+         book's light sweep loops and its value glows */
+      @keyframes chgShimmer{0%,100%{filter:brightness(1)}50%{filter:brightness(1.22)}}
+      .chg{animation:chgShimmer 4.4s cubic-bezier(.45,0,.25,1) infinite}
+      table.mkt tbody tr:nth-child(2) .chg{animation-delay:.9s}
+      table.mkt tbody tr:nth-child(3) .chg{animation-delay:1.8s}
+      table.mkt tbody tr:nth-child(4) .chg{animation-delay:2.7s}
+      @keyframes endPing{0%,100%{transform:scale(1)}50%{transform:scale(1.75)}}
+      .spark .enddot{transform-box:fill-box;transform-origin:center;animation:endPing 2.9s cubic-bezier(.45,0,.25,1) infinite}
+      .spark-cell:nth-child(2) .enddot{animation-delay:.6s}
+      @keyframes paperSweep{0%,55%{transform:translateX(-34%);opacity:.35}88%,100%{transform:translateX(34%);opacity:.95}}
+      .paper::before{animation:paperSweep 6.5s cubic-bezier(.45,0,.25,1) infinite}
+      @keyframes valueGlow{0%,100%{filter:drop-shadow(0 0 8px rgba(204,255,0,.20))}50%{filter:drop-shadow(0 0 18px rgba(204,255,0,.45))}}
+      .paper .v{animation:valueGlow 4.6s cubic-bezier(.45,0,.25,1) infinite}
+      @keyframes barShimmer{0%,100%{filter:brightness(1)}50%{filter:brightness(1.35)}}
+      .bar-fill{animation:barShimmer 5s cubic-bezier(.45,0,.25,1) infinite}
+      .bar-row:nth-child(3) .bar-fill{animation-delay:1.2s}
+      .bar-row:nth-child(4) .bar-fill{animation-delay:2.4s}
+      .bar-row:nth-child(5) .bar-fill{animation-delay:3.6s}
+
+      /* Weather: the cloud drifts, the big temperature breathes, the alert
+         rim glows amber, and detail / hourly cells cycle a soft rim light */
+      @keyframes cloudDrift{0%,100%{transform:translateX(0)}50%{transform:translateX(2.6px)}}
+      .wx-cloud{animation:cloudDrift 7s cubic-bezier(.45,0,.25,1) infinite}
+      @keyframes tempBreath{
+        0%,100%{filter:drop-shadow(0 0 16px rgba(46,238,255,.30))}
+        50%{filter:drop-shadow(0 0 30px rgba(46,238,255,.55))}
+      }
+      .wx-temp{animation:tempBreath 6s cubic-bezier(.45,0,.25,1) infinite}
+      @keyframes alertGlow{
+        0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 8px 20px rgba(0,0,0,.06),0 0 10px rgba(255,190,46,.16)}
+        50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.34),0 8px 20px rgba(0,0,0,.06),0 0 26px rgba(255,190,46,.42)}
+      }
+      .alert{animation:alertGlow 4s cubic-bezier(.45,0,.25,1) infinite}
+      @keyframes cellRim{0%,100%{border-color:var(--line)}50%{border-color:rgba(204,255,0,.50)}}
+      .wx-cell,.hour{animation:cellRim 7s cubic-bezier(.45,0,.25,1) infinite}
+      .wx-cell:nth-child(2),.hour:nth-child(2){animation-delay:1.1s}
+      .wx-cell:nth-child(3),.hour:nth-child(3){animation-delay:2.2s}
+      .wx-cell:nth-child(4),.hour:nth-child(4){animation-delay:3.3s}
+      .wx-cell:nth-child(5){animation-delay:4.4s}
+      .wx-cell:nth-child(6){animation-delay:5.5s}
+
+      /* Music: stat numbers glow in turn, release dates and task numbers
+         pulse, chips cycle a soft rim light */
+      .stat .n{animation:valueGlow 5.4s cubic-bezier(.45,0,.25,1) infinite}
+      .stat:nth-child(2) .n{animation-delay:1.2s}
+      .stat:nth-child(3) .n{animation-delay:2.4s}
+      .stat:nth-child(4) .n{animation-delay:3.6s}
+      .stat{animation:cellRim 8s cubic-bezier(.45,0,.25,1) infinite}
+      .stat:nth-child(2){animation-delay:1.6s}
+      .stat:nth-child(3){animation-delay:3.2s}
+      .stat:nth-child(4){animation-delay:4.8s}
+      @keyframes badgePulse{
+        0%,100%{box-shadow:0 0 10px rgba(204,255,0,.20),inset 0 1px 0 rgba(255,255,255,.65)}
+        50%{box-shadow:0 0 22px rgba(204,255,0,.48),inset 0 1px 0 rgba(255,255,255,.75)}
+      }
+      .rel-date,.task-num{animation:badgePulse 4.4s cubic-bezier(.45,0,.25,1) infinite}
+      .rel-list li:nth-child(2) .rel-date,.task-list li:nth-child(2) .task-num{animation-delay:1.1s}
+      .rel-list li:nth-child(3) .rel-date,.task-list li:nth-child(3) .task-num{animation-delay:2.2s}
+      .rel-list li:nth-child(4) .rel-date{animation-delay:3.3s}
+      .chip{animation:cellRim 8.5s cubic-bezier(.45,0,.25,1) infinite}
+      .chip:nth-child(2){animation-delay:1.8s}
+      .chip:nth-child(3){animation-delay:3.6s}
+      .chip:nth-child(4){animation-delay:5.4s}
+
+      /* News headlines get a slow underline shimmer on their category tags,
+         the active filter glows, and the ticker rim breathes */
+      @keyframes catGlow{0%,100%{opacity:.78}50%{opacity:1}}
+      .news-cat{animation:catGlow 5.5s cubic-bezier(.45,0,.25,1) infinite}
+      .news-list li:nth-child(2) .news-cat{animation-delay:1.2s}
+      .news-list li:nth-child(3) .news-cat{animation-delay:2.4s}
+      .news-list li:nth-child(4) .news-cat{animation-delay:3.6s}
+      .news-list li:nth-child(5) .news-cat{animation-delay:4.8s}
+      .news-list li:nth-child(6) .news-cat{animation-delay:6s}
+      @keyframes activeGlow{
+        0%,100%{box-shadow:0 0 26px rgba(204,255,0,.55),0 0 60px rgba(204,255,0,.20),inset 0 1px 0 rgba(255,255,255,.75),inset 0 -2px 8px rgba(38,56,0,.28)}
+        50%{box-shadow:0 0 40px rgba(204,255,0,.85),0 0 88px rgba(204,255,0,.34),inset 0 1px 0 rgba(255,255,255,.85),inset 0 -2px 8px rgba(38,56,0,.28)}
+      }
+      .filters button[aria-pressed="true"]{animation:activeGlow 3.8s cubic-bezier(.45,0,.25,1) infinite}
+      @keyframes tickerBreath{
+        0%,100%{box-shadow:0 0 32px rgba(204,255,0,.26),0 0 64px rgba(204,255,0,.10),inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 42px rgba(204,255,0,.10)}
+        50%{box-shadow:0 0 52px rgba(204,255,0,.46),0 0 96px rgba(204,255,0,.18),inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 56px rgba(204,255,0,.16)}
+      }
+      .ticker{animation:tickerBreath 5.8s cubic-bezier(.45,0,.25,1) infinite}
+
+      /* Reduced motion: every animation on the board stops, old and new */
+      @media (prefers-reduced-motion: reduce){
+        *,*::before,*::after{animation:none!important}
+      }
+
+      /* ---------- Night mode (purple lights) ---------- */
+      html[data-night="true"]{color-scheme:dark;
+        --bg:#06030f;--bg2:#0b0619;--panel:rgba(18,10,34,.92);--panel2:rgba(26,15,48,.92);
+        --ink:#f2eaff;--ink2:#cdbcf2;--ink3:#9683c4;
+        --line:#2c1c52;--line2:#553a8f;
+        --gold:#a855f7;--gold-bright:#c084fc;--gold-light:#d8b4fe;--gold-pale:#f3e8ff;--gold-deep:#7e22ce;--gold-bg:#1e1038;
+        --gold-grad:linear-gradient(105deg,#4c1d95 0%,#7e22ce 30%,#a855f7 48%,#e9d5ff 52%,#c084fc 62%,#7e22ce 84%,#2e1065 100%);
+        --gold-grad-soft:linear-gradient(135deg,#e9d5ff 0%,#c084fc 34%,#a855f7 62%,#7e22ce 100%);
+        --up:#c084fc;--up-bg:#1c1036;--down:#fb7185;--down-bg:#260a18;
+        --teal:#a78bfa;--teal-bg:#150b2e;--amber:#d8b4fe;--amber-bg:#1c1036;--violet:#c084fc;
+        --neon:#a855f7;
+        --halo-gold:rgba(168,85,247,.16);--halo-cyan:rgba(192,132,252,.10);
+        --grid-line:rgba(192,132,252,.05);
+        --glow-gold:0 0 16px rgba(168,85,247,.45),0 0 42px rgba(168,85,247,.22);
+        --shadow:0 10px 24px rgba(0,0,0,.6),0 0 22px rgba(168,85,247,.14),inset 0 1px 0 rgba(255,255,255,.04);
+        --shadow-panel:0 10px 24px rgba(0,0,0,.6),0 0 26px rgba(168,85,247,.16),inset 0 1px 0 rgba(255,255,255,.04);
+      }
+      html[data-night="true"] body{background-color:#06030f;color:#f2eaff;background-image:radial-gradient(900px 420px at 50% -12%,rgba(168,85,247,.20),transparent 62%),radial-gradient(900px 520px at 88% -8%,rgba(192,132,252,.10),transparent 62%),radial-gradient(900px 560px at -6% 108%,rgba(126,34,206,.16),transparent 58%)}
+      html[data-night="true"] .night-btn{background:var(--gold-bg);border-color:var(--gold);color:var(--gold-bright);box-shadow:0 0 18px rgba(168,85,247,.45),inset 0 1px 0 rgba(255,255,255,.18)}
+      html[data-night="true"] .night-btn .icon-moon{display:none}
+      html[data-night="true"] .night-btn .icon-sun{display:block}
+      html[data-night="true"] .clock{filter:drop-shadow(0 0 10px rgba(168,85,247,.35))}
+      html[data-night="true"] .brandname{filter:none}
+      html[data-night="true"] .dot{box-shadow:0 0 5px var(--up)}
+      html[data-night="true"] .sq-gold,html[data-night="true"] .sq-teal,html[data-night="true"] .sq-violet,html[data-night="true"] .sq-red{box-shadow:0 0 5px currentColor}
+      html[data-night="true"] .sq-gold{color:var(--gold)} html[data-night="true"] .sq-teal{color:var(--teal)} html[data-night="true"] .sq-violet{color:var(--violet)} html[data-night="true"] .sq-red{color:var(--down)}
+      html[data-night="true"] .sq-ink{box-shadow:0 0 4px var(--ink3)}
+      html[data-night="true"] .panel,html[data-night="true"] .tasks{backdrop-filter:none;-webkit-backdrop-filter:none}
+      html[data-night="true"] .panel::before,html[data-night="true"] .tasks::before,html[data-night="true"] .clockbar::after{box-shadow:0 0 18px rgba(168,85,247,.65),0 0 38px rgba(168,85,247,.28);opacity:.9}
+      html[data-night="true"] .release{
+        background:linear-gradient(115deg,#241047 0%,#0d0619 55%,#1c0b38 100%);border-color:rgba(192,132,252,.65);
+        box-shadow:0 0 0 1px rgba(168,85,247,.22) inset,0 0 34px rgba(168,85,247,.30),0 10px 24px rgba(0,0,0,.6);
+      }
+      html[data-night="true"] .release::after{background:linear-gradient(100deg,transparent,rgba(192,132,252,.14),transparent)}
+      html[data-night="true"] .release h2 em{filter:drop-shadow(0 0 12px rgba(168,85,247,.55))}
+      html[data-night="true"] .countdown{background:rgba(0,0,0,.35);box-shadow:0 0 18px rgba(168,85,247,.22)}
+      html[data-night="true"] .countdown .num{animation:none;filter:drop-shadow(0 0 8px rgba(168,85,247,.4))}
+      html[data-night="true"] .wx-temp{filter:drop-shadow(0 0 10px rgba(167,139,250,.35))}
+      html[data-night="true"] .wx-sun-core,html[data-night="true"] .wx-rays,html[data-night="true"] .wx-rain line,html[data-night="true"] .eq{filter:drop-shadow(0 0 8px rgba(168,85,247,.35))}
+      html[data-night="true"] .chg.up,html[data-night="true"] .chg.down{text-shadow:none}
+      html[data-night="true"] .ticker{box-shadow:0 0 22px rgba(168,85,247,.22);background:#0d0619;border-color:rgba(168,85,247,.5)}
+      html[data-night="true"] .paper{box-shadow:0 0 16px rgba(168,85,247,.18)}
+      html[data-night="true"] .paper .v,html[data-night="true"] .stat .n{filter:drop-shadow(0 0 6px rgba(168,85,247,.3))}
+      html[data-night="true"] .brandname{filter:drop-shadow(0 0 10px rgba(168,85,247,.5))}
+      html[data-night="true"] .brandmark{box-shadow:0 0 18px rgba(168,85,247,.55),inset 0 1px 0 rgba(255,255,255,.5)}
+      html[data-night="true"] .dot{box-shadow:0 0 8px var(--up),0 0 3px var(--up)}
+      html[data-night="true"] .stat:hover,html[data-night="true"] .wx-cell:hover,html[data-night="true"] .filters button:hover,html[data-night="true"] .night-btn:hover{box-shadow:0 0 20px rgba(168,85,247,.4);transform:none}
+      html[data-night="true"] .lava-lamp{filter:drop-shadow(0 0 18px var(--c1)) drop-shadow(0 0 30px rgba(168,85,247,.25))}
+      /* Night mode: the livelier motion layer settles down —
+         background drift off, panel breathing off — but the purple
+         lights and the lava lamps stay alive */
+      html[data-night="true"] body::before,html[data-night="true"] body::after{display:none}
+      html[data-night="true"] .panel,html[data-night="true"] .tasks,html[data-night="true"] .release,html[data-night="true"] .ticker,html[data-night="true"] .pill,html[data-night="true"] .countdown{animation:none}
+      html[data-night="true"] .panel::before,html[data-night="true"] .tasks::before,html[data-night="true"] .clockbar::after,html[data-night="true"] .panel::after,html[data-night="true"] .paper::before{animation:none}
+      html[data-night="true"] .clock,html[data-night="true"] .brandname,html[data-night="true"] .brandmark::after,html[data-night="true"] .p-title .sq,html[data-night="true"] .dot{animation:none}
+      html[data-night="true"] .chg,html[data-night="true"] .spark .enddot,html[data-night="true"] .paper .v,html[data-night="true"] .bar-fill{animation:none}
+      html[data-night="true"] .wx-cloud,html[data-night="true"] .wx-temp,html[data-night="true"] .alert,html[data-night="true"] .wx-cell,html[data-night="true"] .hour{animation:none}
+      html[data-night="true"] .stat,html[data-night="true"] .stat .n,html[data-night="true"] .rel-date,html[data-night="true"] .task-num,html[data-night="true"] .chip,html[data-night="true"] .news-cat,html[data-night="true"] .filters button[aria-pressed="true"]{animation:none}
+    </style>
+<meta content="The live Dube Home Records Command Center with Saint-Eustache weather, markets, headlines, release countdown, and studio tasks." name="description"/><meta content="website" property="og:type"/><meta content="DHR Command Center — Live Wall Dashboard" property="og:title"/><meta content="The live Dube Home Records Command Center with Saint-Eustache weather, markets, headlines, release countdown, and studio tasks." property="og:description"/><meta content="https://dubehomerecords.com/command-center/" property="og:url"/><meta content="Dube Home Records" property="og:site_name"/><meta content="summary" name="twitter:card"/><meta content="DHR Command Center — Live Wall Dashboard" name="twitter:title"/><meta content="The live Dube Home Records Command Center with Saint-Eustache weather, markets, headlines, release countdown, and studio tasks." name="twitter:description"/><link href="https://dubehomerecords.com/command-center/" rel="canonical"/></head>
+<body>
+<div class="wrap">
+<!-- CLOCK BAR -->
+<header class="clockbar">
+<div class="clock-left">
+<div class="brandline">
+<div aria-hidden="true" class="brandmark">DHR</div>
+<div>
+<div class="brandname">Dube Home Records</div>
+<div class="brandsub">Command Center — Saint-Eustache studio wall</div>
+</div>
+</div>
+<div aria-label="Current time" class="clock mono" id="clock">8:30<span class="sec">:21</span></div>
+<div class="dateline" id="dateline">Tuesday, December 8, 2026 <span>· Saint-Eustache, QC</span></div>
+</div>
+<div aria-hidden="true" class="lava-lamps">
+<div class="lava-lamp"><div class="lava-cap"></div><div class="lava-glass"><span class="lava-pool"></span><span class="lava-blob b1"></span><span class="lava-blob b2"></span><span class="lava-blob b3"></span></div><div class="lava-base"></div></div>
+<div class="lava-lamp"><div class="lava-cap"></div><div class="lava-glass"><span class="lava-pool"></span><span class="lava-blob b1"></span><span class="lava-blob b2"></span><span class="lava-blob b3"></span></div><div class="lava-base"></div></div>
+<div class="lava-lamp"><div class="lava-cap"></div><div class="lava-glass"><span class="lava-pool"></span><span class="lava-blob b1"></span><span class="lava-blob b2"></span><span class="lava-blob b3"></span></div><div class="lava-base"></div></div>
+<div class="lava-lamp"><div class="lava-cap"></div><div class="lava-glass"><span class="lava-pool"></span><span class="lava-blob b1"></span><span class="lava-blob b2"></span><span class="lava-blob b3"></span></div><div class="lava-base"></div></div>
+<div class="lava-lamp"><div class="lava-cap"></div><div class="lava-glass"><span class="lava-pool"></span><span class="lava-blob b1"></span><span class="lava-blob b2"></span><span class="lava-blob b3"></span></div><div class="lava-base"></div></div>
+<div class="lava-lamp"><div class="lava-cap"></div><div class="lava-glass"><span class="lava-pool"></span><span class="lava-blob b1"></span><span class="lava-blob b2"></span><span class="lava-blob b3"></span></div><div class="lava-base"></div></div>
+<div class="lava-lamp"><div class="lava-cap"></div><div class="lava-glass"><span class="lava-pool"></span><span class="lava-blob b1"></span><span class="lava-blob b2"></span><span class="lava-blob b3"></span></div><div class="lava-base"></div></div>
+<div class="lava-lamp"><div class="lava-cap"></div><div class="lava-glass"><span class="lava-pool"></span><span class="lava-blob b1"></span><span class="lava-blob b2"></span><span class="lava-blob b3"></span></div><div class="lava-base"></div></div>
+<div class="lava-lamp"><div class="lava-cap"></div><div class="lava-glass"><span class="lava-pool"></span><span class="lava-blob b1"></span><span class="lava-blob b2"></span><span class="lava-blob b3"></span></div><div class="lava-base"></div></div>
+<div class="lava-lamp"><div class="lava-cap"></div><div class="lava-glass"><span class="lava-pool"></span><span class="lava-blob b1"></span><span class="lava-blob b2"></span><span class="lava-blob b3"></span></div><div class="lava-base"></div></div>
+<div class="lava-lamp"><div class="lava-cap"></div><div class="lava-glass"><span class="lava-pool"></span><span class="lava-blob b1"></span><span class="lava-blob b2"></span><span class="lava-blob b3"></span></div><div class="lava-base"></div></div>
+</div>
+<div class="clock-right">
+<div class="pillrow">
+<span class="pill"><span aria-hidden="true" class="dot"></span> <span id="pill-label">Live · Tue Dec 8, 2026 · EST</span></span>
+<button aria-label="Turn on night mode" aria-pressed="false" class="night-btn" id="night-toggle" title="Night mode" type="button">
+<svg aria-hidden="true" class="icon-moon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+<svg aria-hidden="true" class="icon-sun" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+</button>
+</div>
+<div class="loc"><strong>Saint-Eustache, QC</strong> · <span id="loc-wx">Cloudy 0°C · No weather alerts</span><br/><span id="loc-mkt">Markets · Tue Dec 8 close · Fed decision Wed Dec 9</span></div>
+</div>
+</header>
+<!-- RELEASE BANNER -->
+<section aria-label="Next release" class="release">
+<div>
+<h2>Dec 7 releases are <em>out</em> — next drop Fri Dec 18</h2>
+<p>Melting Pot Part 2 singles and the Da Hustler King batch released Mon Dec 7. Next drop is Fri Dec 18 — six tracks locked.</p>
+</div>
+<div class="countdown">
+<div class="num mono" id="countdown">--:--:--</div>
+<div class="lbl">Until Fri Dec 18 · 12:00 AM EST · 10 days</div>
+</div>
+</section>
+<!-- FILTERS -->
+<nav aria-label="Dashboard sections" class="filters">
+<button aria-pressed="true" data-filter="all" id="first-control" type="button">All of it</button>
+<button aria-pressed="false" data-filter="tasks" type="button">Tasks</button>
+<button aria-pressed="false" data-filter="trading" type="button">Trading</button>
+<button aria-pressed="false" data-filter="music" type="button">Music · DHR</button>
+<button aria-pressed="false" data-filter="weather" type="button">Weather</button>
+<button aria-pressed="false" data-filter="news" type="button">News</button>
+<button aria-pressed="false" data-filter="politics" type="button">Politics</button>
+<button aria-pressed="false" data-filter="war" type="button">War</button>
+</nav>
+<!-- TASKS — upcoming list. To update each day: change the dates in the
+           items below and swap the <li> items. Nothing else needs touching. -->
+<section aria-label="Tasks for Thursday, December 10 to Friday, December 18, 2026" class="tasks" data-panel="tasks">
+<div class="p-title"><span class="sq sq-gold"></span> Tasks</div>
+<ol class="task-list">
+<li>
+<span aria-hidden="true" class="task-num">1</span>
+<div><span class="task-t">Sign the v9 AAB</span> <span class="task-d">— the build is done (billing + Trap Lord wired) but unsigned. Find the original .jks key from the first build; if it's gone for good, Play Console has a reset route. Bank is verified — this is the last blocker.</span></div>
+</li>
+<li>
+<span aria-hidden="true" class="task-num">2</span>
+<div><span class="task-t">TODAY Thu Dec 10 — barber, 2:30–3:30 PM</span> <span class="task-d">— then gym, then work.</span></div>
+</li>
+<li>
+<span aria-hidden="true" class="task-num">3</span>
+<div><span class="task-t">Fri Dec 11 — gym: note the 5 weights</span> <span class="task-d">— deltoids, triceps, leg press, chest press + one more. The Dec 9 stack photos couldn't be read, so nothing is logged yet — write the pin weights down this time.</span></div>
+</li>
+<li>
+<span aria-hidden="true" class="task-num">4</span>
+<div><span class="task-t">One song a day</span> <span class="task-d">— the new pace, set Dec 10: one song a day instead of doing too much — 5 or 6 songs every 2 weeks.</span></div>
+</li>
+<li>
+<span aria-hidden="true" class="task-num">5</span>
+<div><span class="task-t">Fri Dec 18 — six tracks drop</span> <span class="task-d">— Da Hustler King: The Boss, The Boss V2, New Bag, New Tag. Simon Dube: Wait for the Spark, Twerk It All Night, Everybody Go!. SFA fixes resubmitted Dec 8.</span></div>
+</li>
+<li>
+<span aria-hidden="true" class="task-num">6</span>
+<div><span class="task-t">Samsung Galaxy Store — resubmit when ready</span> <span class="task-d">— deferred Dec 8. The Comments note is written and ready to paste: DUNS profile already matches (name, website, email) + the publish plan.</span></div>
+</li>
+<li>
+<span aria-hidden="true" class="task-num">7</span>
+<div><span class="task-t">Hot Shit — clearance still open</span> <span class="task-d">— SoundCloud request 4992398 kept alive Dec 3; ball is with SoundCloud. Anno nudge sent Nov 24, ball with Anno. Needs T.I.'s signed feature agreement or label/management clearance.</span></div>
+</li>
+<li>
+<span aria-hidden="true" class="task-num">8</span>
+<div><span class="task-t">Merchant account — 15% fee enrollment</span> <span class="task-d">— account ready and payouts unlocked since Dec 9; the 15% fee enrollment was offered and is still not done.</span></div>
+</li>
+</ol>
+<div class="tasks-stamp">Updated Thu Dec 10, 2026</div>
+</section>
+<main class="grid" id="grid">
+<!-- TRADING -->
+<section aria-label="Trading and markets" class="panel span4" data-panel="trading">
+<div class="p-head">
+<div class="p-title"><span class="sq sq-gold"></span> Trading · Markets</div>
+<div class="p-asof" id="asof-trading">Tue Dec 8, 2026 · close</div>
+</div>
+<p class="mkt-note" id="mkt-note">Tue Dec 8 close: <strong>gold spot $3,759.37</strong>, down 0.57% on the day from Monday's $3,781.08 close. Silver $45.11, down 0.22% (Monday close $45.21). <strong>WTI $82.29</strong>, up 0.86% after Monday's $81.59 settle. USD/CAD 1.4240, up 0.02% — loonie about 70.22¢ US. All eyes on Wednesday's Fed decision.</p>
+<table class="mkt">
+<thead><tr><th scope="col">Asset</th><th class="spark-th" scope="col">30 days</th><th scope="col">Last</th><th scope="col">Day</th></tr></thead>
+<tbody>
+<tr data-sym="gold">
+<td><span class="sym">Gold<small>XAU · spot, per troy ounce</small></span></td>
+<td class="spark-cell">
+<svg aria-label="Gold, last 30 days of daily closes: down 7.6 percent, from $4,067.30 on Nov 8 to $3,759.37 on Dec 8, 2026" class="spark down" role="img" viewbox="0 0 80 28"><title>Gold — 30 days: −7.6% ($4,067.30 Nov 8 → $3,759.37 Dec 8)</title><polygon class="area" points="2.0,4.9 4.7,6.8 7.3,12.6 10.0,9.7 12.7,10.4 15.3,5.2 18.0,4.1 20.7,4.8 23.3,2.0 26.0,6.3 28.7,8.1 31.3,12.5 34.0,12.2 36.7,13.3 39.3,13.6 42.0,18.6 44.6,22.6 47.3,26.0 50.0,22.2 52.6,25.3 55.3,24.0 58.0,24.9 60.6,21.5 63.3,22.5 66.0,23.3 68.6,21.1 71.3,18.2 74.0,15.8 76.6,17.3 79.3,15.9 80,17.6 80,28 2,28"></polygon><polyline points="2.0,4.9 4.7,6.8 7.3,12.6 10.0,9.7 12.7,10.4 15.3,5.2 18.0,4.1 20.7,4.8 23.3,2.0 26.0,6.3 28.7,8.1 31.3,12.5 34.0,12.2 36.7,13.3 39.3,13.6 42.0,18.6 44.6,22.6 47.3,26.0 50.0,22.2 52.6,25.3 55.3,24.0 58.0,24.9 60.6,21.5 63.3,22.5 66.0,23.3 68.6,21.1 71.3,18.2 74.0,15.8 76.6,17.3 79.3,15.9 80,17.6"></polyline><circle class="enddot" cx="80" cy="17.6" r="2.1"></circle></svg>
+<span class="d30 down">−7.6% <small>30d</small></span>
+</td>
+<td class="px">$3,759.37</td><td><span class="chg down">▼ −0.57%</span></td>
+</tr>
+<tr data-sym="silver">
+<td><span class="sym">Silver<small>XAG · spot, per troy ounce</small></span></td>
+<td class="spark-cell">
+<svg aria-label="Silver, last 30 days of daily closes: down 13.5 percent, ending at $45.11 on Dec 8, 2026" class="spark down" role="img" viewbox="0 0 80 28"><title>Silver — 30 days: −13.5% (→ $45.11 Dec 8)</title><polygon class="area" points="2.0,4.1 5.8,5.3 9.6,4.8 13.4,2.0 17.2,5.5 21.0,5.8 24.8,8.2 28.6,9.5 32.4,17.3 36.2,22.8 40.0,25.4 43.8,22.1 47.6,26.0 51.4,25.2 55.2,25.0 59.0,21.3 62.8,21.4 66.6,21.9 70.4,19.4 74.2,16.4 78.0,15.5 79.8,16.2 80,16.8 80,28 2,28"></polygon><polyline points="2.0,4.1 5.8,5.3 9.6,4.8 13.4,2.0 17.2,5.5 21.0,5.8 24.8,8.2 28.6,9.5 32.4,17.3 36.2,22.8 40.0,25.4 43.8,22.1 47.6,26.0 51.4,25.2 55.2,25.0 59.0,21.3 62.8,21.4 66.6,21.9 70.4,19.4 74.2,16.4 78.0,15.5 79.8,16.2 80,16.8"></polyline><circle class="enddot" cx="80" cy="16.8" r="2.1"></circle></svg>
+<span class="d30 down">−13.5% <small>30d</small></span>
+</td>
+<td class="px">$45.11</td><td><span class="chg down">▼ −0.22%</span></td>
+</tr>
+<tr data-sym="oil">
+<td><span class="sym">Oil · WTI<small>Crude, per barrel</small></span></td>
+<td class="spark-cell">
+<svg aria-label="WTI oil, last 30 days of daily closes: down about 9.8 percent, ending at $82.29 on Dec 8, 2026" class="spark down" role="img" viewbox="0 0 80 28"><title>WTI oil — 30 days: −9.8% (→ $82.29 Dec 8)</title><polygon class="area" points="2.0,2.0 5.2,2.0 8.3,12.9 11.5,12.0 14.7,12.2 17.8,6.3 21.0,6.2 24.2,6.3 27.3,13.9 30.5,14.2 33.7,18.9 36.8,17.5 40.0,19.3 43.2,18.1 46.3,26.0 49.5,22.2 52.7,17.7 55.8,15.2 59.0,18.7 62.2,17.8 65.3,20.6 68.5,12.1 71.7,10.3 74.8,16.3 78.0,19.2 79.8,20.4 80,19.0 80,28 2,28"></polygon><polyline points="2.0,2.0 5.2,2.0 8.3,12.9 11.5,12.0 14.7,12.2 17.8,6.3 21.0,6.2 24.2,6.3 27.3,13.9 30.5,14.2 33.7,18.9 36.8,17.5 40.0,19.3 43.2,18.1 46.3,26.0 49.5,22.2 52.7,17.7 55.8,15.2 59.0,18.7 62.2,17.8 65.3,20.6 68.5,12.1 71.7,10.3 74.8,16.3 78.0,19.2 79.8,20.4 80,19.0"></polyline><circle class="enddot" cx="80" cy="19.0" r="2.1"></circle></svg>
+<span class="d30 down">−9.8% <small>30d</small></span>
+</td>
+<td class="px">$82.29</td><td><span class="chg up">▲ +0.86%</span></td>
+</tr>
+<tr data-sym="fx">
+<td><span class="sym">USD/CAD<small>1 USD in Canadian dollars</small></span></td>
+<td class="spark-cell">
+<svg aria-label="USD/CAD, last 30 days of daily closes: up about 1.4 percent, ending at 1.4240 on Dec 8, 2026" class="spark up" role="img" viewbox="0 0 80 28"><title>USD/CAD — 30 days: +1.4% (→ 1.4240 Dec 8)</title><polygon class="area" points="2.0,26.0 5.8,18.2 9.6,17.5 13.4,13.9 17.2,9.2 21.0,9.1 24.8,6.5 28.6,6.9 32.4,4.7 36.2,5.3 40.0,4.8 43.8,2.0 47.6,6.6 51.4,11.5 55.2,10.0 59.0,9.7 62.8,7.9 66.6,8.6 70.4,10.5 74.2,8.5 78.0,11.9 79.8,11.1 80,11.0 80,28 2,28"></polygon><polyline points="2.0,26.0 5.8,18.2 9.6,17.5 13.4,13.9 17.2,9.2 21.0,9.1 24.8,6.5 28.6,6.9 32.4,4.7 36.2,5.3 40.0,4.8 43.8,2.0 47.6,6.6 51.4,11.5 55.2,10.0 59.0,9.7 62.8,7.9 66.6,8.6 70.4,10.5 74.2,8.5 78.0,11.9 79.8,11.1 80,11.0"></polyline><circle class="enddot" cx="80" cy="11.0" r="2.1"></circle></svg>
+<span class="d30 up">+1.4% <small>30d</small></span>
+</td>
+<td class="px">1.4240</td><td><span class="chg up">▲ +0.02%</span></td>
+</tr>
+</tbody>
+</table>
+<div aria-label="Commodity and FX day moves, Tuesday, December 8, 2026" class="bars">
+<h3>Day moves — latest</h3>
+<div class="bar-row" data-bar="gold"><span>GOLD</span><div class="bar-track"><div class="bar-fill" style="left:41%;width:9%;background:var(--down)"></div></div><span class="bar-val" style="color:var(--down)">−0.57%</span></div>
+<div class="bar-row" data-bar="silver"><span>SILVER</span><div class="bar-track"><div class="bar-fill" style="left:46.5%;width:3.5%;background:var(--down)"></div></div><span class="bar-val" style="color:var(--down)">−0.22%</span></div>
+<div class="bar-row" data-bar="oil"><span>WTI</span><div class="bar-track"><div class="bar-fill" style="left:50%;width:14%;background:var(--up)"></div></div><span class="bar-val" style="color:var(--up)">+0.86%</span></div>
+<div class="bar-row" data-bar="fx"><span>USD/CAD</span><div class="bar-track"><div class="bar-fill" style="left:50%;width:1%;background:var(--up)"></div></div><span class="bar-val" style="color:var(--up)">+0.02%</span></div>
+</div>
+<div class="paper">
+<span class="t">Sim's paper book</span>
+<span class="v">$75K → $1.4M</span>
+<span class="d">Demo account, running since 2023 · real money is the future step</span>
+</div>
+<div class="p-foot" id="foot-trading">Sources: SilverTrade live spot, VBCE, exchanges.com — Tue Dec 8, 2026 closes. Gold spot $3,759.37, −0.57% Tue (prior close $3,781.08), 30d −7.6%. Silver $45.11, −0.22% Tue (prior close $45.21); 30d −13.5%. WTI $82.29, +0.86% Tue (Dec 7 close $81.59). USD/CAD 1.4240, +0.02% (loonie ≈ 70.22¢ US), 30d +1.4%. Sparklines: 30 days of daily closes, extended through Dec 8.</div>
+</section>
+<!-- WEATHER -->
+<section aria-label="Weather for Saint-Eustache" class="panel span4" data-panel="weather">
+<div class="p-head">
+<div class="p-title"><span class="sq sq-teal"></span> Weather · Saint-Eustache</div>
+<div class="p-asof" id="asof-weather">Tue Dec 8, 2026 · evening · weather.com</div>
+</div>
+<div class="wx-now">
+<svg aria-hidden="true" class="wx-scene" focusable="false" viewbox="0 0 64 56">
+<g class="wx-rays">
+<line x1="47" x2="47" y1="2" y2="6"></line>
+<line x1="47" x2="47" y1="24" y2="28"></line>
+<line x1="34" x2="38" y1="15" y2="15"></line>
+<line x1="56" x2="60" y1="15" y2="15"></line>
+<line x1="37.8" x2="40.6" y1="5.8" y2="8.6"></line>
+<line x1="53.4" x2="56.2" y1="21.4" y2="24.2"></line>
+<line x1="56.2" x2="53.4" y1="5.8" y2="8.6"></line>
+<line x1="40.6" x2="37.8" y1="21.4" y2="24.2"></line>
+</g>
+<circle class="wx-sun-core" cx="47" cy="15" r="6.5"></circle>
+<path class="wx-cloud" d="M20 41a8.5 8.5 0 0 1-.8-16.9A11 11 0 0 1 40.6 21 9 9 0 0 1 45 38.6c-.9 1.5-2.6 2.4-4.7 2.4H20z"></path>
+<g class="wx-rain">
+<line x1="24" x2="22" y1="45" y2="50"></line>
+<line x1="31" x2="29" y1="45" y2="50"></line>
+<line x1="38" x2="36" y1="45" y2="50"></line>
+<line x1="45" x2="43" y1="45" y2="50"></line>
+</g>
+</svg>
+<div class="wx-temp" id="wx-temp">0°</div>
+<div>
+<div class="wx-cond" id="wx-cond">Cloudy</div>
+<div class="wx-feels" id="wx-feels">Today: low −2°C · Tonight: snow showers late, about 1.5 cm · No weather alerts · Air quality 24 (Good)</div>
+</div>
+</div>
+<div class="wx-grid">
+<div class="wx-cell"><div class="k">Wind</div><div class="v" id="wx-wind">S 5 km/h</div></div>
+<div class="wx-cell"><div class="k" id="wx-precip-k">Snow tonight</div><div class="v" id="wx-precip">≈ 1.5 cm</div></div>
+<div class="wx-cell"><div class="k">Humidity</div><div class="v" id="wx-hum">75%</div></div>
+<div class="wx-cell"><div class="k">Pressure</div><div class="v" id="wx-pres">1016 hPa · falling</div></div>
+<div class="wx-cell"><div class="k">Air quality</div><div class="v" id="wx-aqi">24 · Good</div></div>
+<div class="wx-cell"><div class="k">Low tonight</div><div class="v" id="wx-low">−2°C</div></div>
+</div>
+<div aria-label="Tuesday, December 8, 2026" class="hourly">
+<div class="hour"><div class="h">NOW</div><div class="t">0°</div><div class="r">Cloudy</div></div>
+<div class="hour"><div class="h">EVENING</div><div class="t">0°</div><div class="r">Cloudy</div></div>
+<div class="hour"><div class="h">TONIGHT</div><div class="t">−2°</div><div class="r">Snow shwrs · 1.5 cm</div></div>
+</div>
+<div class="wx-tomorrow">
+<span class="d1" id="wx-tmr1">Tomorrow — Wed Dec 9</span>
+<span class="d2" id="wx-tmr2">High <strong>4°C</strong> · Low <strong>−3°C</strong> · Mostly cloudy through the day.</span>
+</div>
+<div class="p-foot" id="foot-weather">Source: weather.com — Saint-Eustache, QC, Tue Dec 8, 2026 evening. Current: 0°C, cloudy, humidity 75%, wind S 5 km/h, pressure 1016 hPa falling, air quality 24 (Good). No weather alerts. Today low −2°C; snow showers late tonight, about 1.5 cm. Tomorrow Wed Dec 9: high 4°C, low −3°C, mostly cloudy.</div>
+</section>
+<!-- POLITICS -->
+<section aria-label="Politics — federal and United States" class="panel span4" data-panel="politics">
+<div class="p-head">
+<div class="p-title"><span class="sq sq-red"></span> Politics</div>
+<div class="p-asof" id="asof-politics">Headlines · Tue Dec 8, 2026</div>
+</div>
+<div class="pol-col-title">Ottawa · Conservatives · <b>Washington</b></div>
+<ul class="news-list">
+<li>
+<div class="news-cat ottawa">Canada · Conservatives</div>
+<div class="news-h"><a href="https://www.conservative.ca/poilievre-to-visit-washington-dc-to-fight-for-tariff-free-trade-and-save-canadian-jobs/" rel="noopener" target="_blank">Poilievre in Washington to fight for tariff-free trade and save Canadian jobs</a></div>
+<p class="news-p">Conservative Leader Pierre Poilievre travelled to Washington Dec. 3–4 for his latest U.S. tour: a fireside chat at the IDU Forum, a speech to the Canadian-American Business Council, and meetings with U.S. lawmakers including Senators Rand Paul and John Fetterman and Congressmen Don Beyer and Pete Sessions — pushing to get tariffs removed and protect Canadian workers.</p>
+<div class="news-src">Canada · Conservative Party of Canada · Dec 3</div>
+</li>
+<li>
+<div class="news-cat ottawa">Canada · Conservatives</div>
+<div class="news-h"><a href="https://theconservativerecord.ca/2026/12/03/federal-conservatives-royal-commission-tax-reform-costs/" rel="noopener" target="_blank">Conservatives call for tax-reform commission with one-year deadline</a></div>
+<p class="news-p">Pierre Poilievre and finance critic Michael Chong called Dec. 2 for a royal commission to redesign Canada's tax system, reporting within one year — aiming to cut tax rates and red tape, with implementation sought in the next federal budget.</p>
+<div class="news-src">Canada · The Conservative Record / Canadian Press · Dec 2</div>
+</li>
+<li>
+<div class="news-cat ottawa">Canada · Federal</div>
+<div class="news-h">Dec 7 byelections — House seats: Liberals 176 of 343</div>
+<p class="news-p" style="display:none"></p>
+<div class="news-src">Canada · Reuters · Dec 8</div>
+</li>
+</ul>
+<div class="p-foot" id="foot-politics">Politics headlines — Conservative news first, live from National Post, Toronto Sun and BBC feeds, refreshed automatically through the day. Sources named per item.</div>
+</section>
+<!-- WAR -->
+<section aria-label="War and conflicts" class="panel span4" data-panel="war">
+<div class="p-head">
+<div class="p-title"><span class="sq sq-red"></span> War</div>
+<div class="p-asof">Headlines · Tue Dec 8, 2026</div>
+</div>
+<div class="pol-col-title">World · <b>Conflicts</b></div>
+<ul class="news-list">
+<li>
+<div class="news-cat war">War · Ukraine</div>
+<div class="news-h">Russian strikes kill at least four, cut all power in Chernihiv</div>
+<p class="news-p">Dec 8: Russian attacks killed at least four people across Ukraine and cut all power in Chernihiv — about 285,000 customers without power — as Moscow pressed its campaign against energy infrastructure; strikes were recorded in 11 regions including Kherson, Zaporizhzhia, Sumy, Kharkiv and Dnipropetrovsk.</p>
+<div class="news-src">Reuters · Dec 8</div>
+</li>
+<li>
+<div class="news-cat war">War · General Staff</div>
+<div class="news-h">Day 1,749: 102 combat engagements in the past day</div>
+<p class="news-p">Day 1749 of the full-scale invasion; 102 combat engagements in the past day, and the Ukrainian General Staff reports 1,853 Russian personnel losses.</p>
+<div class="news-src">EMPR / Ukrainian General Staff · Dec 8</div>
+</li>
+</ul>
+<div class="p-foot">War headlines for Tue Dec 8, 2026 — sources named per item. This page is a dated snapshot — ask for a rebuild to refresh.</div>
+</section>
+<!-- MUSIC -->
+<section aria-label="Music and Dube Home Records" class="panel span4" data-panel="music">
+<div class="p-head">
+<div class="p-title"><span class="sq sq-violet"></span> Music · Dube Home Records</div>
+<div aria-hidden="true" class="eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="p-asof" id="asof-music">Label board · Tue Dec 8, 2026</div>
+</div>
+<div class="stat-grid">
+<div class="stat"><div class="n">1M+</div><div class="l">Streams all-time</div></div>
+<div class="stat"><div class="n">400K+</div><div class="l">Spotify streams</div></div>
+<div class="stat"><div class="n">6,593</div><div class="l">Radio spins</div></div>
+<div class="stat"><div class="n">142</div><div class="l">Tracks · 106 with ISRCs</div></div>
+</div>
+<div aria-label="Play counts — updated daily" class="live-stats">
+<div class="stat"><div class="n" id="stat-spotify">29</div><div class="l">Spotify · Monthly listeners</div></div>
+<div class="stat"><div class="n" id="stat-soundcloud">688,432</div><div class="l">SoundCloud · Total plays</div></div>
+</div>
+<ul class="rel-list">
+<li>
+<span class="rel-date">DEC 7</span>
+<div class="rel-body">
+<div class="rel-title">Melting Pot Part 2 singles — released</div>
+<div class="rel-sub">Released Mon Dec 7, 2026.</div>
+</div>
+</li>
+<li>
+<span class="rel-date">DEC 7</span>
+<div class="rel-body">
+<div class="rel-title">Da Hustler King batch out</div>
+<div class="rel-sub">Released Mon Dec 7, 2026, alongside the Melting Pot Part 2 singles.</div>
+</div>
+</li>
+<li>
+<span class="rel-date">DEC 18</span>
+<div class="rel-body">
+<div class="rel-title">Six tracks locked for December 18</div>
+<div class="rel-sub">Da Hustler King — The Boss, The Boss V2, New Bag, New Tag · Simon Dube — Wait for the Spark, Twerk It All Night, Everybody Go!</div>
+</div>
+</li>
+<li>
+<span class="rel-date">HELD</span>
+<div class="rel-body">
+<div class="rel-title">Hot Shit — Curtis Roy feat. T.I.</div>
+<div class="rel-sub">Ready since May 2026, still held on clearance. SoundCloud request 4992398 stays alive — Sim replied Dec 3 to keep it open.</div>
+</div>
+</li>
+</ul>
+<div class="suite">
+<span class="chip">DHR Studio Suite <b>v1.0.2 live</b> on Play</span>
+<span class="chip">MIKAEL v2.0 synth · <b>50 presets free</b></span>
+<span class="chip">Hustler Kings app · <b>in rebuild</b></span>
+<span class="chip">Royalties filed · <b>SOCAN · Panorama · CMRRA · MLC · SoundExchange</b></span>
+</div>
+<div class="p-foot">Label figures are from Sim's own records: lifetime earnings on file ≈ $1,021.61 USD (CD Baby $602.83 + SFA/Repost $418.78), SOCAN under $100 CAD (2020). Earnings are never estimated from per-play rates.</div>
+</section>
+<!-- NEWS -->
+<section aria-label="News — Misfits Boxing, GTA 6 and world" class="panel span4" data-panel="news">
+<div class="p-head">
+<div class="p-title"><span class="sq sq-ink"></span> News · Misfits · GTA 6</div>
+<div class="p-asof" id="asof-news">Headlines · Tue Dec 8, 2026</div>
+</div>
+<ul class="news-list">
+<li>
+<div class="news-cat">Misfits Boxing · Mania 2</div>
+<div class="news-h">Gymskin vs Angryginge headlines Misfits Mania 2</div>
+<p class="news-p">On Dec 8 Misfits announced Gymskin will face Angryginge headlining Misfits Mania 2 on Jan 23, 2027 at Manchester Arena.</p>
+<div class="news-src">Misfits Boxing / Wikipedia · Dec 8</div>
+</li>
+<li>
+<div class="news-cat">Misfits Boxing · New Blood</div>
+<div class="news-h">Riddle returns; Arlovski challenges DeMoor Dec 18</div>
+<p class="news-p">Misfits New Blood, Dec 18 in Nashville: former WWE star Matt Riddle returns to boxing against Edris Enofe (ENA), and Andrei Arlovski challenges Chase DeMoor for the Misfits heavyweight title, live on DAZN.</p>
+<div class="news-src">Misfits Boxing · Dec 8</div>
+</li>
+<li>
+<div class="news-cat">Misfits Boxing · CEO</div>
+<div class="news-h">KSI back as Misfits CEO, retired from fighting</div>
+<p class="news-p">Back as Misfits CEO since October 2026, KSI announced the signing of Michael 'Venom' Page and confirmed he is retired from fighting.</p>
+<div class="news-src">Misfits Boxing / IFN · Dec 8</div>
+</li>
+<li>
+<div class="news-cat">GTA 6 · Title update</div>
+<div class="news-h">GTA 6 update fixes three mission blockers</div>
+<p class="news-p">Title Update 930.087.001 released Dec 8 — fixes progression blockers in Fully Catered, Power Play and The Cartel Heist, plus autosave, heat-haze and player-model fixes; 612 MB on PS5, 1.77 GB on Xbox Series X|S.</p>
+<div class="news-src">Rockstar Support · Dec 8</div>
+</li>
+<li>
+<div class="news-cat">World · Economy</div>
+<div class="news-h">China's trade surplus hits record $1.16 trillion</div>
+<p class="news-p">China's trade surplus reached a record $1.16 trillion in the first 11 months of 2026, with November exports up more than 30%.</p>
+<div class="news-src">Reuters / AP · Dec 8</div>
+</li>
+</ul>
+<div class="p-foot" id="foot-news">News headlines — live from Google News and BBC feeds, refreshed automatically through the day. Sources named per item.</div>
+</section>
+</main>
+<!-- TICKER -->
+<div aria-hidden="true" class="ticker">
+<div class="ticker-track" id="tickerTrack">
+<span data-tick="gold"><b>GOLD</b> $3,759.37 <span class="dn">−0.57%</span> Tue · Prior close $3,781.08</span>
+<span data-tick="silver"><b>SILVER</b> $45.11 <span class="dn">−0.22%</span> Tue · Prior close $45.21</span>
+<span data-tick="oil"><b>WTI OIL</b> $82.29 <span class="up">+0.86%</span> Tue · Dec 7 close $81.59</span>
+<span data-tick="fx"><b>USD/CAD</b> 1.4240 <span class="up">+0.02%</span> · Loonie ≈ 70.22¢ US</span>
+<span data-tick="wx"><b>SAINT-EUSTACHE</b> Cloudy 0°C · Snow showers late tonight · ≈ 1.5 cm</span>
+<span><b>DEC 7 · RELEASED</b> Melting Pot Part 2 singles + Da Hustler King batch</span>
+<span><b>DEC 18</b> The Boss · The Boss V2 · New Bag · New Tag · Wait for the Spark · Twerk It All Night · Everybody Go!</span>
+<span><b>DHR</b> 142 tracks · 106 with ISRCs</span>
+</div>
+</div>
+<p class="sources" id="sources-line">DHR Command Center · Live board — weather, markets and headlines refresh on their own every few minutes (Open-Meteo · TradingView · gold-api.com · Frankfurter · Google News · National Post · Toronto Sun · BBC). If a feed drops, the board keeps showing the last good data. Clock and countdown run live on your device. Label stats are Sim's own records.</p>
+</div>
+<script>
+      (function(){
+        var TZ = "America/Toronto";
+        var clockEl = document.getElementById("clock");
+        var dateEl = document.getElementById("dateline");
+        var cdEl = document.getElementById("countdown");
+
+        function pad(n){ return (n < 10 ? "0" : "") + n; }
+
+        function tick(){
+          var now = new Date();
+          try {
+            var parts = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, hour: "numeric", minute: "2-digit", second: "2-digit", hour12: true }).formatToParts(now);
+            var h="", m="", s="", ap="";
+            parts.forEach(function(p){
+              if(p.type==="hour") h=p.value;
+              if(p.type==="minute") m=p.value;
+              if(p.type==="second") s=p.value;
+              if(p.type==="dayPeriod") ap=" "+p.value.toUpperCase();
+            });
+            clockEl.innerHTML = h + ":" + m + '<span class="sec">:' + s + ap + "</span>";
+            var dparts = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, weekday: "long", month: "long", day: "numeric", year: "numeric" }).format(now);
+            dateEl.innerHTML = dparts + " <span>· Saint-Eustache, QC</span>";
+          } catch(e) {
+            clockEl.textContent = now.toLocaleTimeString();
+          }
+          // Countdown to Fri Dec 18, 2026 00:00 EST (UTC-5) — next drop, 10 days from Dec 8
+          var target = Date.UTC(2026, 11, 18, 5, 0, 0);
+          var diff = target - now.getTime();
+          if (diff <= 0) {
+            cdEl.textContent = "IT'S LIVE";
+          } else {
+            var dd = Math.floor(diff / 86400000);
+            var hh2 = Math.floor((diff % 86400000) / 3600000);
+            var mm = Math.floor((diff % 3600000) / 60000);
+            var ss = Math.floor((diff % 60000) / 1000);
+            cdEl.textContent = dd + "d " + pad(hh2) + ":" + pad(mm) + ":" + pad(ss);
+          }
+        }
+        tick();
+        setInterval(tick, 1000);
+
+        // Duplicate ticker content for a seamless loop
+        var track = document.getElementById("tickerTrack");
+        if (track) track.innerHTML += track.innerHTML;
+
+        // Sparklines draw themselves when the board loads — each line is
+        // measured, masked with a dash offset, then eased to zero with a
+        // stagger; the area fill and end dot fade in behind it. Skipped
+        // entirely when the viewer prefers reduced motion.
+        var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (!reduceMotion) {
+          Array.prototype.forEach.call(document.querySelectorAll(".spark"), function(svg, i){
+            var line = svg.querySelector("polyline");
+            var area = svg.querySelector(".area");
+            var dot = svg.querySelector(".enddot");
+            if (!line || typeof line.getTotalLength !== "function") return;
+            try {
+              var len = line.getTotalLength();
+              line.style.strokeDasharray = String(len);
+              line.style.strokeDashoffset = String(len);
+              if (area) area.style.opacity = "0";
+              if (dot) dot.style.opacity = "0";
+              void line.getBoundingClientRect();
+              var delay = 180 + i * 170;
+              line.style.transition = "stroke-dashoffset 1.45s cubic-bezier(.22,1,.36,1) " + delay + "ms";
+              line.style.strokeDashoffset = "0";
+              if (area) { area.style.transition = "opacity 1s cubic-bezier(.22,1,.36,1) " + (delay + 420) + "ms"; area.style.opacity = ""; }
+              if (dot) { dot.style.transition = "opacity .5s cubic-bezier(.22,1,.36,1) " + (delay + 1250) + "ms"; dot.style.opacity = ""; }
+            } catch(e) {}
+          });
+        }
+
+        // Section filters (in-memory view state only)
+        var buttons = Array.prototype.slice.call(document.querySelectorAll("[data-filter]"));
+        var panels = Array.prototype.slice.call(document.querySelectorAll("[data-panel]"));
+        buttons.forEach(function(btn){
+          btn.addEventListener("click", function(){
+            var f = btn.getAttribute("data-filter");
+            buttons.forEach(function(b){ b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+            panels.forEach(function(p){
+              p.hidden = !(f === "all" || p.getAttribute("data-panel") === f);
+            });
+          });
+        });
+
+        // Night mode — automatic at sunset / sunrise for Saint-Eustache, QC,
+        // with the toggle kept as a manual override. Sunrise and sunset are
+        // computed on the device from the date and the studio's coordinates
+        // (standard solar-position math), so the switch follows the seasons
+        // with no network call. Tapping the toggle makes that choice win
+        // until the next sunrise or sunset, when automatic mode resumes.
+        // In-memory view state only.
+        var nightBtn = document.getElementById("night-toggle");
+        var LAT = 45.557, LNG = -73.895; // Saint-Eustache, QC
+        var RAD = Math.PI / 180, DAY_MS = 86400000, J1970 = 2440588, J2000 = 2451545, OBL = RAD * 23.4397;
+        function toDays(date){ return date.valueOf() / DAY_MS - 0.5 + J1970 - J2000; }
+        function fromJulian(j){ return new Date((j + 0.5 - J1970) * DAY_MS); }
+        function sunTimes(date){
+          var lw = RAD * -LNG, phi = RAD * LAT;
+          var d = toDays(date);
+          var n = Math.round(d - 0.0009 - lw / (2 * Math.PI));
+          var ds = 0.0009 + lw / (2 * Math.PI) + n;
+          var M = RAD * (357.5291 + 0.98560028 * ds);
+          var L = M + RAD * (1.9148 * Math.sin(M) + 0.02 * Math.sin(2 * M) + 0.0003 * Math.sin(3 * M)) + RAD * 102.9372 + Math.PI;
+          var dec = Math.asin(Math.sin(L) * Math.sin(OBL));
+          var Jnoon = J2000 + ds + 0.0053 * Math.sin(M) - 0.0069 * Math.sin(2 * L);
+          var w = Math.acos((Math.sin(RAD * -0.833) - Math.sin(phi) * Math.sin(dec)) / (Math.cos(phi) * Math.cos(dec)));
+          var a = 0.0009 + (w + lw) / (2 * Math.PI) + n;
+          var Jset = J2000 + a + 0.0053 * Math.sin(M) - 0.0069 * Math.sin(2 * L);
+          var Jrise = Jnoon - (Jset - Jnoon);
+          return { sunrise: fromJulian(Jrise), sunset: fromJulian(Jset) };
+        }
+        function applyNight(on){
+          if (on) document.documentElement.dataset.night = "true";
+          else delete document.documentElement.dataset.night;
+          if (nightBtn) {
+            nightBtn.setAttribute("aria-pressed", on ? "true" : "false");
+            nightBtn.setAttribute("aria-label", on ? "Turn off night mode" : "Turn on night mode");
+          }
+        }
+        function isNightAt(now){
+          var t = sunTimes(now);
+          return now < t.sunrise || now > t.sunset;
+        }
+        function nextSunBoundary(now){
+          var t = sunTimes(now);
+          var upcoming = [t.sunrise.getTime(), t.sunset.getTime()].filter(function(x){ return x > now.getTime(); });
+          if (!upcoming.length) {
+            var tm = sunTimes(new Date(now.getTime() + DAY_MS));
+            upcoming = [tm.sunrise.getTime(), tm.sunset.getTime()];
+          }
+          return Math.min.apply(null, upcoming);
+        }
+        var nightOverrideUntil = 0;
+        function autoNight(){
+          var now = new Date();
+          if (nightOverrideUntil && now.getTime() < nightOverrideUntil) return;
+          nightOverrideUntil = 0;
+          applyNight(isNightAt(now));
+        }
+        if (nightBtn) {
+          nightBtn.addEventListener("click", function(){
+            var on = document.documentElement.dataset.night === "true";
+            nightOverrideUntil = nextSunBoundary(new Date());
+            applyNight(!on);
+          });
+        }
+        autoNight();
+        setInterval(autoNight, 30000);
+
+        // Desktop + tablet fit: on computer and iPad/tablet screens (not TV,
+        // not widget), condense the layout and scale the whole board so it
+        // fits the viewport height with no scrolling — while always spanning
+        // the FULL viewport width, edge to edge. To do that, the board is
+        // laid out at a wider layout width (viewport width / scale) and then
+        // scaled down by that same factor, so its on-screen width is exactly
+        // the viewport width no matter how much it had to shrink vertically.
+        // Phone layout is untouched.
+        var wrapEl = document.querySelector(".wrap");
+        // Never shrink the board below 0.8 for height — under that, text
+        // stops being readable from across the room. If the board needs
+        // more height than the viewport at 0.8, it scrolls instead of
+        // shrinking. Width is different: a board wider than the screen
+        // can't be rescued by scrolling (the fit view hides horizontal
+        // overflow), so width overflow may scale further, to 0.65.
+        var MIN_SCALE = 0.8;
+        var MIN_WIDTH_SCALE = 0.65;
+        function fitDesktop(){
+          var root = document.documentElement;
+          var desktop = window.innerWidth >= 600 &&
+                        root.dataset.hatchTarget !== "tv" &&
+                        root.dataset.hatchView !== "widget";
+          root.classList.toggle("fit", desktop);
+          if (!desktop || !wrapEl) {
+            root.classList.remove("fit-scroll");
+            root.classList.remove("fit-fill");
+            if (wrapEl) { wrapEl.style.transform = ""; wrapEl.style.width = ""; wrapEl.style.marginBottom = ""; wrapEl.style.height = ""; }
+            return;
+          }
+          var vw = window.innerWidth;
+          var vh = window.innerHeight;
+          // Transforms don't affect layout size, so scrollHeight is the
+          // board's natural (unscaled) height at the current layout width.
+          // A wider layout is a shorter board, so iterate a few times until
+          // the scale that fits the height is stable at that width.
+          var s = 1;
+          var naturalH = 0;
+          for (var i = 0; i < 4; i++) {
+            wrapEl.style.transform = "";
+            wrapEl.style.marginBottom = "";
+            wrapEl.style.height = "";
+            root.classList.remove("fit-fill");
+            wrapEl.style.width = (vw / s) + "px";
+            naturalH = wrapEl.scrollHeight;
+            // scrollWidth exceeds the layout width only when some inner
+            // content (e.g. the markets table) overflows its panel — on
+            // iPad-width screens that overflow used to be clipped off
+            // the right edge. Let it drive the scale too.
+            var naturalW = wrapEl.scrollWidth;
+            var hScale = vh / naturalH;
+            var wScale = naturalW > 0 ? vw / naturalW : 1;
+            var next = Math.min(1, hScale, wScale);
+            if (next < MIN_SCALE) {
+              next = wScale < hScale ? Math.max(next, MIN_WIDTH_SCALE) : MIN_SCALE;
+            }
+            if (Math.abs(next - s) < 0.004) { s = next; break; }
+            s = next;
+          }
+          wrapEl.style.width = (vw / s) + "px";
+          wrapEl.style.transform = s < 1 ? "scale(" + s + ")" : "";
+          // Floored: the scaled board is taller than the viewport, so let
+          // the page scroll. The negative bottom margin cancels the gap
+          // between the board's layout height and its scaled height, so
+          // scrolling ends at the board's real bottom edge.
+          var needsScroll = naturalH * s > vh + 1;
+          root.classList.toggle("fit-scroll", needsScroll);
+          wrapEl.style.marginBottom = needsScroll ? (-(1 - s) * naturalH) + "px" : "";
+          // Fill the FULL viewport height: when the board's natural height
+          // is shorter than the screen (wide monitors), stretch the wrap
+          // to vh / s so that, once scaled, it lands exactly on vh and the
+          // grid's 1fr rows expand the panels to fill the bottom — no
+          // empty band. Only in the unfiltered all-panels view; a filtered
+          // single-section view keeps its natural height.
+          var allVisible = panels.every(function(p){ return !p.hidden; });
+          var fill = allVisible && !needsScroll;
+          root.classList.toggle("fit-fill", fill);
+          wrapEl.style.height = fill ? (vh / s) + "px" : "";
+        }
+        fitDesktop();
+        window.addEventListener("resize", fitDesktop);
+        window.addEventListener("load", fitDesktop);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitDesktop);
+        buttons.forEach(function(btn){
+          btn.addEventListener("click", function(){ setTimeout(fitDesktop, 0); });
+        });
+
+        // TV: start focus on the primary control
+        if (document.documentElement.dataset.hatchTarget === "tv") {
+          var first = document.getElementById("first-control");
+          if (first) first.focus();
+        }
+      })();
+    </script>
+<script>
+      // ================================================================
+      // LIVE DATA — the board refreshes itself in the browser.
+      // Weather (Open-Meteo), markets (TradingView public scanner, with
+      // gold-api.com and Frankfurter fallbacks), headlines (Google News —
+      // National Post and Toronto Sun politics — and BBC RSS via rss2json,
+      // with an allorigins fallback), and
+      // play counts once a day (Spotify artist page + SoundCloud API).
+      // Every render writes over the baked snapshot only on success —
+      // a failed fetch leaves the last good data on screen.
+      // ================================================================
+      (function(){
+        "use strict";
+        var TZ = "America/Toronto";
+        var LAT = 45.557, LNG = -73.895;
+        function $(s, r){ return (r || document).querySelector(s); }
+        function $$(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+        function refit(){ try { window.dispatchEvent(new Event("resize")); } catch(e){} }
+        function fetchT(url, opts, ms){
+          opts = opts || {}; ms = ms || 20000;
+          if (window.AbortController) {
+            var c = new AbortController(); opts.signal = c.signal;
+            var t = setTimeout(function(){ try { c.abort(); } catch(e){} }, ms);
+            return fetch(url, opts).then(function(r){ clearTimeout(t); return r; }, function(e){ clearTimeout(t); throw e; });
+          }
+          return fetch(url, opts);
+        }
+        function fetchJSON(url, opts){ return fetchT(url, opts).then(function(r){ if (!r.ok) throw new Error("http " + r.status); return r.json(); }); }
+        function fetchText(url){ return fetchT(url).then(function(r){ if (!r.ok) throw new Error("http " + r.status); return r.text(); }); }
+        function firstOk(fns){ var p = Promise.reject(new Error("start")); fns.forEach(function(f){ p = p.catch(function(){ return f(); }); }); return p; }
+        function timeNow(){ try { return new Intl.DateTimeFormat("en-CA", { timeZone: TZ, hour: "numeric", minute: "2-digit" }).format(new Date()); } catch(e){ return ""; } }
+        function fmtDay(d){ try { return new Intl.DateTimeFormat("en-CA", { timeZone: TZ, month: "short", day: "numeric" }).format(d); } catch(e){ return ""; } }
+        function deg(n){ var v = Math.round(n); return (v < 0 ? "−" + Math.abs(v) : "" + v) + "°"; }
+        function fmtPct(p, dp){ return (p >= 0 ? "+" : "−") + Math.abs(p).toFixed(dp == null ? 2 : dp) + "%"; }
+        function money(v){ return "$" + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+        /* ---------- Header pill + countdown label ---------- */
+        function updatePill(){
+          var el = document.getElementById("pill-label"); if (!el) return;
+          try {
+            var parts = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, weekday: "short", month: "short", day: "numeric", year: "numeric", timeZoneName: "short" }).formatToParts(new Date());
+            var g = {}; parts.forEach(function(p){ g[p.type] = p.value; });
+            el.textContent = "Live · " + g.weekday + " " + g.month + " " + g.day + ", " + g.year + " · " + (g.timeZoneName || "");
+          } catch(e){}
+        }
+        function updateCdLbl(){
+          var lbl = $(".countdown .lbl"); if (!lbl) return;
+          var diff = Date.UTC(2026, 11, 18, 5, 0, 0) - Date.now();
+          if (diff <= 0) { lbl.textContent = "Fri Dec 18 · Release day"; return; }
+          var dd = Math.ceil(diff / 86400000);
+          lbl.textContent = "Until Fri Dec 18 · 12:00 AM EST · " + dd + (dd === 1 ? " day" : " days");
+        }
+        updatePill(); updateCdLbl();
+        setInterval(function(){ updatePill(); updateCdLbl(); }, 30000);
+
+        /* ---------- Weather — Open-Meteo, Saint-Eustache ---------- */
+        var WMO = {0:"Clear sky",1:"Mainly clear",2:"Partly cloudy",3:"Overcast",45:"Fog",48:"Fog",51:"Light drizzle",53:"Drizzle",55:"Drizzle",56:"Freezing drizzle",57:"Freezing drizzle",61:"Light rain",63:"Rain",65:"Heavy rain",66:"Freezing rain",67:"Freezing rain",71:"Light snow",73:"Snowfall",75:"Heavy snow",77:"Snow grains",80:"Light showers",81:"Showers",82:"Violent showers",85:"Snow showers",86:"Snow showers",95:"Thunderstorm",96:"Thunderstorm",99:"Thunderstorm"};
+        var WMO_S = {0:"Clear",1:"Clear",2:"Partly cloudy",3:"Cloudy",45:"Fog",48:"Fog",51:"Drizzle",53:"Drizzle",55:"Drizzle",56:"Frz drizzle",57:"Frz drizzle",61:"Rain",63:"Rain",65:"Heavy rain",66:"Frz rain",67:"Frz rain",71:"Snow",73:"Snow",75:"Heavy snow",77:"Snow",80:"Showers",81:"Showers",82:"Showers",85:"Snow shwrs",86:"Snow shwrs",95:"T-storm",96:"T-storm",99:"T-storm"};
+        var PRECIP = {51:1,53:1,55:1,56:1,57:1,61:1,63:1,65:1,66:1,67:1,71:1,73:1,75:1,77:1,80:1,81:1,82:1,85:1,86:1,95:1,96:1,99:1};
+        function compass(d){ return ["N","NE","E","SE","S","SW","W","NW"][Math.round(d / 45) % 8]; }
+        function aqLabel(a){ return a <= 50 ? "Good" : a <= 100 ? "Moderate" : a <= 150 ? "Unhealthy for some" : "Unhealthy"; }
+        var wxState = null;
+        function refreshWeather(){
+          var url = "https://api.open-meteo.com/v1/forecast?latitude=" + LAT + "&longitude=" + LNG +
+            "&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,surface_pressure,wind_speed_10m,wind_direction_10m" +
+            "&hourly=temperature_2m,weather_code,surface_pressure,snowfall,precipitation_probability" +
+            "&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,precipitation_probability_max" +
+            "&timezone=America%2FToronto&forecast_days=3";
+          var aqUrl = "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=" + LAT + "&longitude=" + LNG + "&current=us_aqi&timezone=America%2FToronto";
+          Promise.all([
+            fetchJSON(url),
+            fetchJSON(aqUrl).catch(function(){ return null; })
+          ]).then(function(res){
+            renderWeather(res[0], res[1]);
+          }).catch(function(){ /* keep last good */ });
+        }
+        function renderWeather(j, aqj){
+          var cur = j.current, daily = j.daily, hourly = j.hourly;
+          if (!cur || !daily || !hourly) return;
+          var panel = $('[data-panel="weather"]'); if (!panel) return;
+          var code = cur.weather_code;
+          var cond = WMO[code] || "—";
+          var aqi = aqj && aqj.current ? aqj.current.us_aqi : null;
+          // Current hour index in the hourly series
+          var key = String(cur.time).slice(0, 13), idx = 0;
+          for (var i = 0; i < hourly.time.length; i++) { if (String(hourly.time[i]).slice(0, 13) === key) { idx = i; break; } }
+          // Tonight = 18:00 today → 06:00 tomorrow
+          var todayStr = String(cur.time).slice(0, 10);
+          var lowTonight = null, snowTonight = 0, tonightCode = code;
+          for (var k = 0; k < hourly.time.length; k++) {
+            var t = String(hourly.time[k]), d = t.slice(0, 10), h = parseInt(t.slice(11, 13), 10);
+            var isToday = d === todayStr;
+            var isTmr = !isToday && d > todayStr;
+            if ((isToday && h >= 18) || (isTmr && h < 6)) {
+              var tv = hourly.temperature_2m[k];
+              if (lowTonight === null || tv < lowTonight) lowTonight = tv;
+              snowTonight += hourly.snowfall[k] || 0;
+              if (isToday && h === 21) tonightCode = hourly.weather_code[k];
+            }
+            if (isTmr && h >= 6) break;
+          }
+          var presTrend = "steady";
+          if (hourly.surface_pressure[idx] != null && hourly.surface_pressure[idx - 3] != null) {
+            var pd = hourly.surface_pressure[idx] - hourly.surface_pressure[idx - 3];
+            presTrend = pd > 0.5 ? "rising" : pd < -0.5 ? "falling" : "steady";
+          }
+          wxState = { temp: Math.round(cur.temperature_2m), cond: cond, snowTonight: snowTonight };
+          var el;
+          el = $("#wx-temp"); if (el) el.textContent = deg(cur.temperature_2m);
+          el = $("#wx-cond"); if (el) el.textContent = cond;
+          el = $("#wx-feels");
+          if (el) {
+            var parts = ["Feels like " + deg(cur.apparent_temperature),
+              "Today: " + deg(daily.temperature_2m_min[0]) + " to " + deg(daily.temperature_2m_max[0]),
+              "Tonight: " + (WMO_S[tonightCode] || cond).toLowerCase() + (snowTonight > 0.05 ? ", about " + snowTonight.toFixed(1).replace(/\.0$/, "") + " cm" : "")];
+            if (aqi != null) parts.push("Air quality " + Math.round(aqi) + " (" + aqLabel(aqi) + ")");
+            el.textContent = parts.join(" · ");
+          }
+          el = $("#wx-wind"); if (el) el.textContent = compass(cur.wind_direction_10m) + " " + Math.round(cur.wind_speed_10m) + " km/h";
+          var pk = $("#wx-precip-k"), pv = $("#wx-precip");
+          if (pv) {
+            var snowToday = daily.snowfall_sum[0] || 0;
+            if (snowToday > 0.05 || snowTonight > 0.05) { if (pk) pk.textContent = "Snow today"; pv.textContent = "≈ " + (snowToday + snowTonight).toFixed(1).replace(/\.0$/, "") + " cm"; }
+            else { if (pk) pk.textContent = "Rain chance"; pv.textContent = (daily.precipitation_probability_max[0] != null ? Math.round(daily.precipitation_probability_max[0]) + "%" : "—"); }
+          }
+          el = $("#wx-hum"); if (el) el.textContent = Math.round(cur.relative_humidity_2m) + "%";
+          el = $("#wx-pres"); if (el) el.textContent = Math.round(cur.surface_pressure) + " hPa · " + presTrend;
+          el = $("#wx-aqi"); if (el && aqi != null) el.textContent = Math.round(aqi) + " · " + aqLabel(aqi);
+          el = $("#wx-low"); if (el && lowTonight !== null) el.textContent = deg(lowTonight) + "C";
+          // Hourly strip: now, +3h, +6h
+          var hours = $$(".hour", panel);
+          [0, 3, 6].forEach(function(off, n){
+            var cell = hours[n]; if (!cell) return;
+            var hi = idx + off; if (hi >= hourly.time.length) return;
+            var hh = $(".h", cell), tt = $(".t", cell), rr = $(".r", cell);
+            if (off === 0) { if (hh) hh.textContent = "NOW"; }
+            else if (hh) { var hr = parseInt(String(hourly.time[hi]).slice(11, 13), 10); hh.textContent = ((hr + 11) % 12 + 1) + " " + (hr < 12 ? "AM" : "PM"); }
+            if (tt) tt.textContent = deg(hourly.temperature_2m[hi]);
+            if (rr) {
+              var hc = hourly.weather_code[hi], hs = hourly.snowfall[hi] || 0, hp = hourly.precipitation_probability ? hourly.precipitation_probability[hi] : null;
+              rr.textContent = hs > 0.05 ? "Snow · " + hs.toFixed(1).replace(/\.0$/, "") + " cm" : (WMO_S[hc] || "") + (hp != null && hp >= 40 ? " · " + Math.round(hp) + "%" : "");
+            }
+          });
+          // Tomorrow
+          var d1 = $("#wx-tmr1"), d2 = $("#wx-tmr2");
+          if (daily.time[1]) {
+            var dp = String(daily.time[1]).split("-");
+            var tmr = new Date(+dp[0], +dp[1] - 1, +dp[2], 12);
+            if (d1) d1.textContent = "Tomorrow — " + fmtDay(tmr);
+            if (d2) d2.innerHTML = "High <strong>" + deg(daily.temperature_2m_max[1]) + "C</strong> · Low <strong>" + deg(daily.temperature_2m_min[1]) + "C</strong> · " + (WMO[daily.weather_code[1]] || "") + " through the day.";
+          }
+          // Animated scene: sun only when it's day and sky is fairly clear; rain layer on precip codes
+          var sunEls = $$(".wx-rays, .wx-sun-core", panel), rainEl = $(".wx-rain", panel);
+          var showSun = cur.is_day && code <= 2;
+          sunEls.forEach(function(s){ s.style.display = showSun ? "" : "none"; });
+          if (rainEl) rainEl.style.display = PRECIP[code] ? "" : "none";
+          // Stamps + header lines
+          el = $("#asof-weather"); if (el) el.textContent = "Live · Updated " + timeNow() + " · Open-Meteo";
+          el = $("#foot-weather");
+          if (el) el.textContent = "Source: Open-Meteo — Saint-Eustache, QC · Updated " + timeNow() + ". Current: " + deg(cur.temperature_2m) + "C, " + cond.toLowerCase() + ", humidity " + Math.round(cur.relative_humidity_2m) + "%, wind " + compass(cur.wind_direction_10m) + " " + Math.round(cur.wind_speed_10m) + " km/h, pressure " + Math.round(cur.surface_pressure) + " hPa " + presTrend + (aqi != null ? ", air quality " + Math.round(aqi) + " (" + aqLabel(aqi) + ")" : "") + ".";
+          el = $("#loc-wx");
+          if (el) el.textContent = cond + " " + deg(cur.temperature_2m) + "C" + (snowTonight > 0.05 ? " · Snow tonight ≈ " + snowTonight.toFixed(1).replace(/\.0$/, "") + " cm" : "");
+          setTick("wx", "<b>SAINT-EUSTACHE</b> " + cond + " " + deg(cur.temperature_2m) + "C" + (snowTonight > 0.05 ? " · Snow tonight ≈ " + snowTonight.toFixed(1).replace(/\.0$/, "") + " cm" : ""));
+          refit();
+        }
+
+        /* ---------- Markets ---------- */
+        var MKT = {}; // key -> {price, chg}
+        var MKT_DEF = [
+          { key: "gold",   tv: "TVC:GOLD",   name: "Gold",    tick: "GOLD" },
+          { key: "silver", tv: "TVC:SILVER", name: "Silver",  tick: "SILVER" },
+          { key: "oil",    tv: "NYMEX:CL1!", name: "WTI oil", tick: "WTI OIL" },
+          { key: "fx",     tv: "FX:USDCAD",  name: "USD/CAD", tick: "USD/CAD" }
+        ];
+        function setTick(key, html){ $$('[data-tick="' + key + '"]').forEach(function(elm){ elm.innerHTML = html; }); }
+        function renderMarketRow(key){
+          var d = MKT[key]; if (!d) return;
+          var row = $('tr[data-sym="' + key + '"]'); if (!row) return;
+          var px = $(".px", row);
+          if (px && d.price != null) px.textContent = key === "fx" ? d.price.toFixed(4) : money(d.price);
+          if (d.chg != null) {
+            var badge = $(".chg", row);
+            if (badge) { badge.className = "chg " + (d.chg >= 0 ? "up" : "down"); badge.textContent = (d.chg >= 0 ? "▲ " : "▼ ") + fmtPct(d.chg); }
+            var bar = $('[data-bar="' + key + '"]');
+            if (bar) {
+              var fill = $(".bar-fill", bar), val = $(".bar-val", bar);
+              var w = Math.min(50, Math.abs(d.chg) / 3.2 * 50);
+              if (fill) { fill.style.left = (d.chg >= 0 ? 50 : 50 - w) + "%"; fill.style.width = Math.max(1, w) + "%"; fill.style.background = d.chg >= 0 ? "var(--up)" : "var(--down)"; }
+              if (val) { val.textContent = fmtPct(d.chg); val.style.color = d.chg >= 0 ? "var(--up)" : "var(--down)"; }
+            }
+          }
+          var def = null;
+          MKT_DEF.forEach(function(x){ if (x.key === key) def = x; });
+          if (def && d.price != null) {
+            setTick(key, "<b>" + def.tick + "</b> " + (key === "fx" ? d.price.toFixed(4) : money(d.price)) + (d.chg != null ? ' <span class="' + (d.chg >= 0 ? "up" : "dn") + '">' + fmtPct(d.chg) + "</span>" : "") + " · Live");
+          }
+        }
+        function renderMarketBits(){
+          var g = MKT.gold, s = MKT.silver, o = MKT.oil, f = MKT.fx;
+          function dir(d){ return d == null || d.chg == null ? "" : (d.chg >= 0 ? "up " : "down ") + fmtPct(Math.abs(d.chg)) + " on the day"; }
+          var note = $("#mkt-note");
+          if (note && g && s && o && f) {
+            note.innerHTML = "Live: <strong>gold spot " + money(g.price) + "</strong>, " + dir(g) + ". Silver " + money(s.price) + ", " + dir(s) + ". <strong>WTI " + money(o.price) + "</strong>, " + dir(o) + ". USD/CAD " + f.price.toFixed(4) + ", " + dir(f) + " — loonie about " + (100 / f.price).toFixed(2) + "¢ US.";
+          }
+          var asof = $("#asof-trading"); if (asof) asof.textContent = "Live · Updated " + timeNow();
+          var foot = $("#foot-trading");
+          if (foot) foot.textContent = "Sources: TradingView public quotes (spot gold & silver, NYMEX WTI front month, USD/CAD), gold-api.com spot and Frankfurter (ECB) as fallbacks · Updated " + timeNow() + " ET. Day move = vs previous close. Sparklines: last 30 days of daily closes (Frankfurter for USD/CAD, currency-api history for gold & silver).";
+          var loc = $("#loc-mkt");
+          if (loc && g && o && f) loc.textContent = "Markets · Live · Gold " + money(g.price) + " · WTI " + money(o.price) + " · USD/CAD " + f.price.toFixed(4);
+          refit();
+        }
+        function refreshMarkets(){
+          var tickers = MKT_DEF.map(function(d){ return d.tv; });
+          fetchJSON("https://scanner.tradingview.com/global/scan", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ symbols: { tickers: tickers, query: { types: [] } }, columns: ["close", "change"] })
+          }).then(function(j){
+            var bySym = {};
+            (j.data || []).forEach(function(r){ bySym[r.s] = r.d; });
+            var any = false;
+            MKT_DEF.forEach(function(def){
+              var d = bySym[def.tv];
+              if (d && d[0] != null) { MKT[def.key] = { price: d[0], chg: d[1] }; renderMarketRow(def.key); any = true; }
+            });
+            if (!any) throw new Error("empty");
+            renderMarketBits();
+          }).catch(function(){
+            // Fallbacks: spot metals from gold-api.com, FX from Frankfurter
+            fetchJSON("https://api.gold-api.com/price/XAU").then(function(j){ if (j && j.price) { MKT.gold = { price: j.price, chg: MKT.gold ? MKT.gold.chg : null }; renderMarketRow("gold"); renderMarketBits(); } }).catch(function(){});
+            fetchJSON("https://api.gold-api.com/price/XAG").then(function(j){ if (j && j.price) { MKT.silver = { price: j.price, chg: MKT.silver ? MKT.silver.chg : null }; renderMarketRow("silver"); renderMarketBits(); } }).catch(function(){});
+            fetchJSON("https://api.frankfurter.dev/v1/latest?base=USD&symbols=CAD").then(function(j){ if (j && j.rates && j.rates.CAD) { MKT.fx = { price: j.rates.CAD, chg: MKT.fx ? MKT.fx.chg : null }; renderMarketRow("fx"); renderMarketBits(); } }).catch(function(){});
+          });
+        }
+        function buildSpark(key, closes, name){
+          if (!closes || closes.length < 5) return;
+          var row = $('tr[data-sym="' + key + '"]'); if (!row) return;
+          var svg = $(".spark", row); if (!svg) return;
+          var first = closes[0], last = closes[closes.length - 1];
+          var min = Math.min.apply(null, closes), max = Math.max.apply(null, closes);
+          if (max - min < 1e-9) max += 1e-9;
+          var n = closes.length, pts = [];
+          for (var i = 0; i < n; i++) {
+            pts.push((2 + 78 * i / (n - 1)).toFixed(1) + "," + (26 - (closes[i] - min) / (max - min) * 24).toFixed(1));
+          }
+          var line = pts.join(" "), pct = (last / first - 1) * 100, up = last >= first;
+          svg.setAttribute("class", "spark " + (up ? "up" : "down"));
+          var poly = svg.querySelector("polyline"), area = svg.querySelector(".area"), dot = svg.querySelector(".enddot");
+          if (poly) { poly.setAttribute("points", line); poly.style.transition = "none"; poly.style.strokeDasharray = "none"; poly.style.strokeDashoffset = "0"; }
+          if (area) { area.setAttribute("points", line + " 80,28 2,28"); area.style.opacity = ""; }
+          if (dot) { var lp = pts[n - 1].split(","); dot.setAttribute("cx", lp[0]); dot.setAttribute("cy", lp[1]); dot.style.opacity = ""; }
+          var d30 = $(".d30", row);
+          if (d30) { d30.className = "d30 " + (pct >= 0 ? "up" : "down"); d30.innerHTML = fmtPct(pct, 1) + " <small>30d</small>"; }
+          svg.setAttribute("aria-label", name + ", last 30 days of daily closes: " + (up ? "up " : "down ") + Math.abs(pct).toFixed(1) + " percent");
+          var tt = svg.querySelector("title"); if (tt) tt.textContent = name + " — 30 days: " + fmtPct(pct, 1);
+        }
+        function isoDay(d){ return d.toISOString().slice(0, 10); }
+        function refreshHistory(){
+          // USD/CAD: Frankfurter (ECB) daily rates, last ~40 days
+          var end = new Date(), start = new Date(Date.now() - 40 * 86400000);
+          fetchJSON("https://api.frankfurter.dev/v1/" + isoDay(start) + ".." + isoDay(end) + "?base=USD&symbols=CAD").then(function(j){
+            if (!j.rates) return;
+            var days = Object.keys(j.rates).sort();
+            var closes = days.map(function(d){ return j.rates[d].CAD; }).filter(function(v){ return v != null; });
+            buildSpark("fx", closes.slice(-31), "USD/CAD");
+            if (closes.length >= 2 && (!MKT.fx || MKT.fx.chg == null)) {
+              var prev = closes[closes.length - 2], lastc = closes[closes.length - 1];
+              MKT.fx = { price: MKT.fx && MKT.fx.price != null ? MKT.fx.price : lastc, chg: (lastc / prev - 1) * 100 };
+              renderMarketRow("fx");
+            }
+          }).catch(function(){});
+          // Gold & silver: currency-api daily snapshots for the last 30 days
+          var reqs = [];
+          for (var i = 29; i >= 0; i--) {
+            (function(dayStr){
+              reqs.push(fetchJSON("https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@" + dayStr + "/v1/currencies/usd.min.json").then(function(j){
+                if (!j || !j.usd) return null;
+                return { date: j.date || dayStr, gold: j.usd.xau ? 1 / j.usd.xau : null, silver: j.usd.xag ? 1 / j.usd.xag : null };
+              }).catch(function(){ return null; }));
+            })(isoDay(new Date(Date.now() - i * 86400000)));
+          }
+          Promise.all(reqs).then(function(rows){
+            rows = rows.filter(function(r){ return r; }).sort(function(a, b){ return a.date < b.date ? -1 : 1; });
+            var g = rows.map(function(r){ return r.gold; }).filter(function(v){ return v != null; });
+            var s = rows.map(function(r){ return r.silver; }).filter(function(v){ return v != null; });
+            buildSpark("gold", g, "Gold");
+            buildSpark("silver", s, "Silver");
+          }).catch(function(){});
+        }
+
+        /* ---------- News + Politics — RSS ---------- */
+        function cleanText(html, max){
+          if (!html) return "";
+          var d = document.createElement("div"); d.innerHTML = html;
+          var t = (d.textContent || "").replace(/\s+/g, " ").trim();
+          return t.length > max ? t.slice(0, max - 1).trim() + "…" : t;
+        }
+        function fmtPub(ds){
+          var d = new Date(ds); if (isNaN(d.getTime())) return "";
+          return fmtDay(d);
+        }
+        function rssRaw(url){
+          return fetchJSON("https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(url)).then(function(j){
+            if (!j || j.status !== "ok") throw new Error("rss");
+            return j.items || [];
+          }).catch(function(){
+            return fetchText("https://api.allorigins.win/raw?url=" + encodeURIComponent(url)).then(function(xml){
+              var doc = new DOMParser().parseFromString(xml, "text/xml");
+              return $$("item", doc).map(function(it){
+                function tx(tag){ var n = it.querySelector(tag); return n ? n.textContent : ""; }
+                return { title: tx("title"), link: tx("link"), pubDate: tx("pubDate"), description: tx("description") };
+              });
+            });
+          });
+        }
+        function gnRaw(q){ return rssRaw("https://news.google.com/rss/search?q=" + encodeURIComponent(q) + "&hl=en-CA&gl=CA&ceid=CA:en"); }
+        function noDrake(t){ return !/drake/i.test(t || ""); }
+        /* Politics rules: Conservative news first — Pierre Poilievre and
+           Conservative Party items are preferred for every Politics slot,
+           ahead of anything else the feeds return. No Liberal Party news,
+           announcements or coverage. Election and vote results are the
+           exception to the Liberal rule — they stay, shown as plain
+           neutral scores with the commentary copy stripped, never hidden
+           or altered. */
+        function mentionsLiberalParty(text){
+          return /\bliberals?\b|\blib[ée]raux?\b|\bliberal party\b|\bparti lib[ée]ral\b|\bmark carney\b|\bcarney\b/i.test(text || "");
+        }
+        function conservativeScore(item){
+          var t = ((item && item.title) || "") + " " + ((item && item.desc) || "");
+          var s = 0;
+          if (/poilievre/i.test(t)) s += 10;
+          if (/\bconservatives?\b|\bconservateurs?\b|\bparti conservateur\b|\bconservative party\b/i.test(t)) s += 6;
+          if (/\bCPC\b|\btory\b|\btories\b/i.test(t)) s += 4;
+          if (s > 0 && /washington|united states|\bu\.s\.\b|tariff/i.test(t)) s += 2;
+          return s;
+        }
+        function isConservativeItem(item){ return conservativeScore(item) > 0; }
+        function isVoteOrElectionResult(text){
+          var t = text || "";
+          if (/\b\d+\s*(of\s*\d+\s*)?seats?\b/i.test(t)) return true;
+          if (/\bseats?\b[^.]{0,40}\b\d+\s*of\s*\d+\b/i.test(t)) return true;
+          if (/\b(byelections?|by-elections?|general elections?|federal elections?|provincial elections?|municipal elections?)\b/i.test(t) && /\b(win|wins|won|gain|gains|gained|lose|loses|lost|hold|holds|held|result|results|count|seats?|votes?)\b/i.test(t)) return true;
+          if (/\b(election results?|vote count|votes counted|ballots counted|recount (result|confirms?|shows?))\b/i.test(t)) return true;
+          if (/\b(wins?|won|elected|re-elected)\s+(the\s+)?(riding|seat|byelection|by-election|election)\b/i.test(t)) return true;
+          return false;
+        }
+        function isLiberalNewsItem(item){
+          if (!item) return false;
+          var txt = (item.title || "") + " " + (item.desc || "");
+          if (!mentionsLiberalParty(txt)) return false;
+          if (isVoteOrElectionResult(txt)) return false;
+          return true;
+        }
+        function filterPoliticsItems(items){
+          var kept = (items || []).filter(function(x){ return !isLiberalNewsItem(x); }).map(function(x){
+            if (isVoteOrElectionResult((x.title || "") + " " + (x.desc || ""))) {
+              return { title: x.title, link: x.link, source: x.source, date: x.date, desc: "" };
+            }
+            return x;
+          });
+          /* Prefer Conservative items: stable sort by Conservative score,
+             highest first — Poilievre items lead, then Conservative Party
+             items, then everything else in original feed order. Election
+             and vote results keep their score with no boost either way. */
+          return kept.map(function(x, i){ return { x: x, i: i, s: isVoteOrElectionResult((x.title || "") + " " + (x.desc || "")) ? 0 : conservativeScore(x) }; })
+            .sort(function(a, b){ return (b.s - a.s) || (a.i - b.i); })
+            .map(function(w){ return w.x; });
+        }
+        function gnItems(items){
+          return (items || []).map(function(it){
+            var t = it.title || "", src = "Google News", ix = t.lastIndexOf(" - ");
+            if (ix > 8) { src = t.slice(ix + 3).trim(); t = t.slice(0, ix).trim(); }
+            return { title: t, link: it.link || "", source: src, date: fmtPub(it.pubDate), desc: "" };
+          }).filter(function(x){ return x.title && noDrake(x.title); });
+        }
+        function feedItems(items, source){
+          return (items || []).map(function(it){
+            return { title: (it.title || "").trim(), link: it.link || "", source: source, date: fmtPub(it.pubDate), desc: cleanText(it.description, 200) };
+          }).filter(function(x){ return x.title && noDrake(x.title); });
+        }
+        function fillSlot(listEl, idx, item, catLabel){
+          if (!listEl || !item) return false;
+          var li = listEl.children[idx]; if (!li) return false;
+          var cat = $(".news-cat", li); if (cat && catLabel) cat.textContent = catLabel;
+          var h = $(".news-h", li);
+          if (h) {
+            h.innerHTML = "";
+            if (item.link) { var a = document.createElement("a"); a.href = item.link; a.target = "_blank"; a.rel = "noopener"; a.textContent = item.title; h.appendChild(a); }
+            else h.textContent = item.title;
+          }
+          var p = $(".news-p", li);
+          if (p) { if (item.desc) { p.textContent = item.desc; p.style.display = ""; } else { p.textContent = ""; p.style.display = "none"; } }
+          var src = $(".news-src", li);
+          if (src) src.textContent = item.source + (item.date ? " · " + item.date : "");
+          return true;
+        }
+        function refreshNews(){
+          var newsList = $('[data-panel="news"] .news-list');
+          var polList = $('[data-panel="politics"] .news-list');
+          gnRaw("Misfits Boxing").then(function(items){
+            var ok = gnItems(items).filter(function(x){ return !/tate/i.test(x.title); });
+            var used = false;
+            if (ok[0]) used = fillSlot(newsList, 0, ok[0], "Misfits Boxing") || used;
+            if (ok[1]) used = fillSlot(newsList, 4, ok[1], "Misfits Boxing") || used;
+            if (used) markNews();
+          }).catch(function(){});
+          gnRaw("KSI Misfits").then(function(items){
+            var ok = gnItems(items).filter(function(x){ return /\bKSI\b/.test(x.title) && !/tate/i.test(x.title); });
+            if (ok[0] && fillSlot(newsList, 1, ok[0], "KSI")) markNews();
+          }).catch(function(){});
+          gnRaw("GTA 6").then(function(items){
+            var ok = gnItems(items).filter(function(x){ return /gta|grand theft auto/i.test(x.title); });
+            if (ok[0] && fillSlot(newsList, 2, ok[0], "GTA 6")) markNews();
+          }).catch(function(){});
+          rssRaw("https://feeds.bbci.co.uk/news/rss.xml").then(function(items){
+            var ok = feedItems(items, "BBC News");
+            if (ok[0] && fillSlot(newsList, 3, ok[0], "World")) markNews();
+          }).catch(function(){});
+          gnRaw("site:nationalpost.com politics").then(function(items){
+            var ok = filterPoliticsItems(gnItems(items));
+            if (ok[0] && fillSlot(polList, 0, ok[0], isConservativeItem(ok[0]) ? "Canada · Conservatives" : "Canada · Federal")) markPol();
+          }).catch(function(){});
+          gnRaw("site:torontosun.com politics").then(function(items){
+            var ok = filterPoliticsItems(gnItems(items));
+            var pick = null;
+            ok.forEach(function(x){ if (!pick && /poilievre|conservat/i.test(x.title + " " + x.desc)) pick = x; });
+            var chosen = pick || ok[0];
+            if (chosen && fillSlot(polList, 1, chosen, isConservativeItem(chosen) ? "Canada · Conservatives" : "Canada · Toronto Sun")) markPol();
+          }).catch(function(){});
+          rssRaw("https://feeds.bbci.co.uk/news/world/us_and_canada/rss.xml").then(function(items){
+            var ok = filterPoliticsItems(feedItems(items, "BBC News"));
+            var pick = null;
+            ok.forEach(function(x){ if (!pick && /poilievre|conservat|tariff|trump|senate|congress|white house|washington|shutdown|republican|democrat|supreme court/i.test(x.title + " " + x.desc)) pick = x; });
+            var chosen = pick || ok[0];
+            var lbl = "United States";
+            if (chosen && /poilievre/i.test(chosen.title + " " + chosen.desc)) lbl = "United States · Poilievre Tour";
+            else if (chosen && isConservativeItem(chosen)) lbl = "United States · Conservatives";
+            if (chosen && fillSlot(polList, 2, chosen, lbl)) markPol();
+          }).catch(function(){});
+          function markNews(){
+            var a = $("#asof-news"); if (a) a.textContent = "Live · Updated " + timeNow();
+            var f = $("#foot-news"); if (f) f.textContent = "News headlines — live from Google News and BBC feeds · Updated " + timeNow() + ". Sources named per item.";
+            refit();
+          }
+          function markPol(){
+            var a = $("#asof-politics"); if (a) a.textContent = "Live · Updated " + timeNow();
+            var f = $("#foot-politics"); if (f) f.textContent = "Politics headlines — Conservative news first, live from National Post, Toronto Sun and BBC feeds · Updated " + timeNow() + ". Sources named per item.";
+            refit();
+          }
+        }
+
+        /* ---------- Play counts — once a day ----------
+           Spotify monthly listeners: read off Simon Dube's public artist
+           page (the "N monthly listeners" line Spotify publishes in the
+           page description), fetched through public reader/proxy routes.
+           SoundCloud plays: Dube Home Records' public API track list —
+           every track's public play count, summed. On any failure the
+           last good numbers stay on the board. */
+        var SC_CID = "ZQwbK1JR6Svs9xsJzQ0oDqiegz0A2U8d";
+        var SC_USER = 46862705; // soundcloud.com/dubehomerecords
+        function viaJina(url){ return fetchText("https://r.jina.ai/" + url); }
+        function viaAO(url){ return fetchText("https://api.allorigins.win/raw?url=" + encodeURIComponent(url)); }
+        function fetchSpotifyListeners(){
+          var url = "https://open.spotify.com/artist/76XVEJ6xWNXSa9sHekx7qu";
+          return firstOk([function(){ return viaJina(url); }, function(){ return viaAO(url); }]).then(function(txt){
+            var m = /([\d,]+)\s+monthly listeners/i.exec(txt || "");
+            if (!m) throw new Error("no listeners line");
+            return parseInt(m[1].replace(/,/g, ""), 10);
+          });
+        }
+        function scParseTotal(txt){
+          var i = (txt || "").indexOf("{"), j = (txt || "").lastIndexOf("}");
+          if (i < 0 || j <= i) throw new Error("bad payload");
+          var d = JSON.parse(txt.slice(i, j + 1));
+          var col = d.collection || [], total = 0;
+          col.forEach(function(t){ total += t.playback_count || 0; });
+          return { total: total, next: d.next_href || null };
+        }
+        function scFetchPage(url){
+          return firstOk([function(){ return viaJina(url); }, function(){ return viaAO(url); }]).then(scParseTotal);
+        }
+        function fetchSoundCloudPlays(){
+          var url = "https://api-v2.soundcloud.com/users/" + SC_USER + "/tracks?client_id=" + SC_CID + "&limit=200&linked_partitioning=1";
+          return scFetchPage(url).then(function(r){
+            if (r.next) {
+              return scFetchPage(r.next).then(function(r2){ return r.total + r2.total; }).catch(function(){ return r.total; });
+            }
+            return r.total;
+          }).catch(function(){
+            // Client id may have rotated — pull the current one out of
+            // SoundCloud's own web bundle and try once more.
+            return viaAO("https://soundcloud.com/dubehomerecords").then(function(html){
+              var srcs = (html.match(/https:\/\/a-v2\.sndcdn\.com\/assets\/[0-9]+-[a-z0-9]+\.js/g) || []).slice(-4);
+              return firstOk(srcs.map(function(s){ return function(){ return fetchText(s); }; })).then(function(js){
+                var m = /client_id:"([A-Za-z0-9]+)"/.exec(js || "");
+                if (!m) throw new Error("no cid");
+                SC_CID = m[1];
+                var u2 = "https://api-v2.soundcloud.com/users/" + SC_USER + "/tracks?client_id=" + SC_CID + "&limit=200&linked_partitioning=1";
+                return scFetchPage(u2).then(function(r){ return r.total; });
+              });
+            });
+          });
+        }
+        var lastCountDay = "";
+        function todayStr(){ try { return new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); } catch(e){ return "x"; } }
+        function markCounts(){
+          lastCountDay = todayStr();
+          var a = $("#asof-music");
+          if (a) a.textContent = "Label board · Play counts updated " + fmtDay(new Date());
+        }
+        function refreshPlayCounts(){
+          fetchSpotifyListeners().then(function(n){
+            if (isFinite(n) && n >= 0) { var el = document.getElementById("stat-spotify"); if (el) el.textContent = n.toLocaleString("en-US"); markCounts(); refit(); }
+          }).catch(function(){});
+          fetchSoundCloudPlays().then(function(n){
+            if (isFinite(n) && n > 0) { var el = document.getElementById("stat-soundcloud"); if (el) el.textContent = n.toLocaleString("en-US"); markCounts(); refit(); }
+          }).catch(function(){});
+        }
+
+        /* ---------- Timers ---------- */
+        refreshWeather();
+        refreshMarkets();
+        refreshHistory();
+        refreshNews();
+        refreshPlayCounts();
+        setInterval(refreshWeather, 10 * 60 * 1000);
+        setInterval(refreshMarkets, 5 * 60 * 1000);
+        setInterval(refreshNews, 15 * 60 * 1000);
+        setInterval(refreshHistory, 6 * 60 * 60 * 1000);
+        setInterval(function(){ if (todayStr() !== lastCountDay) refreshPlayCounts(); }, 60 * 60 * 1000);
+      })();
+    </script>
+</body>
+</html>

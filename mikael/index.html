@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<link href="data:," rel="icon"/>
+<title>Mikael v2.0 — DnB Synthesizer</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&amp;family=IBM+Plex+Mono:wght@400;600&amp;display=swap" rel="stylesheet"/>
+<style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      * { box-sizing: border-box; }
+      :root{
+        --bg:#f3f1ea; --bg2:#e9e6db; --ink:#141416; --ink-soft:#4c4a44;
+        --line:#d8d3c4; --card:#fbfaf6;
+        --acc:#ff4d00; --acc-ink:#fff;
+        --volt:#b7e01e;
+        --panel:#121218; --panel2:#1a1a22; --panel3:#23232e;
+        --p-ink:#f2f0e9; --p-soft:#9a98a8; --p-line:#2e2e3c;
+        color-scheme: light dark;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#0a0a0d; --bg2:#101014; --ink:#f2f0e9; --ink-soft:#a5a29a;
+          --line:#26262e; --card:#131318;
+        }
+      }
+      html{ scroll-behavior:smooth; }
+      @media (prefers-reduced-motion: reduce){ html{ scroll-behavior:auto; } }
+      body{
+        margin:0; background:var(--bg); color:var(--ink);
+        font-family:"Archivo", system-ui, sans-serif; font-size:17px; line-height:1.55;
+        -webkit-font-smoothing:antialiased;
+      }
+      .mono{ font-family:"IBM Plex Mono", ui-monospace, monospace; }
+      .wrap{ max-width:1120px; margin:0 auto; padding:0 20px; }
+
+      /* ---------- HERO ---------- */
+      .hero{ padding:56px 0 8px; }
+      .hero-top{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:18px; }
+      .tag{
+        font-family:"IBM Plex Mono", monospace; font-size:12.5px; font-weight:600;
+        letter-spacing:.08em; padding:6px 12px; border:1.5px solid var(--ink); border-radius:999px;
+      }
+      .tag.free{ background:var(--acc); border-color:var(--acc); color:#fff; }
+      .tag.ghost{ border-color:var(--line); color:var(--ink-soft); }
+      h1{
+        font-size:clamp(64px, 14vw, 148px); line-height:.88; font-weight:900;
+        letter-spacing:-.02em; margin:0; text-transform:uppercase;
+      }
+      h1 .v{ color:var(--acc); }
+      .hero-sub{
+        font-size:clamp(20px, 3.4vw, 30px); font-weight:700; line-height:1.25;
+        margin:18px 0 0; max-width:640px;
+      }
+      .hero-sub em{ font-style:normal; color:var(--acc); }
+      .hero-p{ color:var(--ink-soft); max-width:600px; margin:14px 0 0; }
+      .hero-cta{ display:flex; flex-wrap:wrap; gap:12px; margin-top:26px; }
+      .btn{
+        display:inline-flex; align-items:center; gap:9px; min-height:52px;
+        padding:12px 24px; border-radius:10px; font-weight:700; font-size:16.5px;
+        text-decoration:none; border:2px solid var(--ink); cursor:pointer;
+        background:var(--ink); color:var(--bg); font-family:inherit;
+      }
+      .btn.acc{ background:var(--acc); border-color:var(--acc); color:#fff; }
+      .btn.line{ background:transparent; color:var(--ink); }
+      .btn:active{ transform:translateY(1px); }
+      .specrow{
+        display:flex; flex-wrap:wrap; gap:0; margin-top:38px;
+        border-top:1.5px solid var(--line); border-bottom:1.5px solid var(--line);
+      }
+      .spec{ padding:14px 22px 14px 0; margin-right:22px; }
+      .spec b{ display:block; font-size:24px; font-weight:900; line-height:1.1; }
+      .spec span{ font-family:"IBM Plex Mono", monospace; font-size:12px; color:var(--ink-soft); letter-spacing:.05em; }
+
+      /* ---------- SYNTH PANEL ---------- */
+      .synth-sec{ padding:34px 0 10px; }
+      .panel{
+        background:var(--panel); color:var(--p-ink); border-radius:18px;
+        padding:20px; box-shadow:0 24px 60px rgba(0,0,0,.35);
+        border:1px solid #000;
+      }
+      .panel-head{
+        display:flex; flex-wrap:wrap; gap:14px; align-items:center; justify-content:space-between;
+        padding-bottom:16px; border-bottom:1px solid var(--p-line); margin-bottom:16px;
+      }
+      .brand{ display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; }
+      .brand .logo{ font-weight:900; font-size:30px; letter-spacing:.02em; text-transform:uppercase; }
+      .brand .logo span{ color:var(--acc); }
+      .brand .sub{ font-family:"IBM Plex Mono", monospace; font-size:11.5px; color:var(--p-soft); letter-spacing:.1em; }
+      .power{
+        display:flex; align-items:center; gap:10px; font-family:"IBM Plex Mono", monospace; font-size:12px; color:var(--p-soft);
+      }
+      .power .dot{ width:10px; height:10px; border-radius:50%; background:#3a3a48; flex:none; }
+      .power.on .dot{ background:var(--volt); box-shadow:0 0 10px var(--volt); }
+      .power.on{ color:var(--p-ink); }
+
+      .presetbar{ display:flex; flex-wrap:wrap; gap:10px; align-items:stretch; margin-bottom:16px; }
+      .presetbar select{
+        flex:1 1 260px; background:var(--panel3); color:var(--p-ink); border:1px solid var(--p-line);
+        border-radius:10px; padding:10px 12px; font-family:"IBM Plex Mono", monospace; font-size:14.5px; min-height:48px;
+      }
+      .pbtn{
+        background:var(--panel3); color:var(--p-ink); border:1px solid var(--p-line); border-radius:10px;
+        padding:10px 16px; font-weight:700; cursor:pointer; font-family:inherit; font-size:15px; min-height:48px;
+      }
+      .pbtn:hover{ border-color:var(--acc); }
+      .pbtn.acc{ background:var(--acc); border-color:var(--acc); color:#fff; }
+
+      #scope{ width:100%; height:74px; display:block; background:#0a0a10; border:1px solid var(--p-line); border-radius:10px; margin-bottom:16px; }
+
+      .grid{ display:grid; grid-template-columns:repeat(12, 1fr); gap:12px; }
+      .mod{
+        background:var(--panel2); border:1px solid var(--p-line); border-radius:12px; padding:14px;
+      }
+      .mod h3{
+        margin:0 0 12px; font-family:"IBM Plex Mono", monospace; font-size:11.5px; font-weight:600;
+        letter-spacing:.14em; color:var(--p-soft); text-transform:uppercase;
+        display:flex; justify-content:space-between; align-items:center; gap:8px;
+      }
+      .mod h3 .val{ color:var(--volt); letter-spacing:0; }
+      .span3{ grid-column:span 3; } .span4{ grid-column:span 4; } .span5{ grid-column:span 5; }
+      .span6{ grid-column:span 6; } .span7{ grid-column:span 7; } .span12{ grid-column:span 12; }
+      @media (max-width:900px){ .span3,.span4,.span5,.span6,.span7{ grid-column:span 6; } }
+      @media (max-width:560px){ .span3,.span4,.span5,.span6,.span7{ grid-column:span 12; } }
+
+      .ctl{ margin-bottom:12px; }
+      .ctl:last-child{ margin-bottom:0; }
+      .ctl label{
+        display:flex; justify-content:space-between; font-family:"IBM Plex Mono", monospace;
+        font-size:12px; color:var(--p-soft); margin-bottom:5px; letter-spacing:.04em;
+      }
+      .ctl label output{ color:var(--p-ink); }
+      input[type="range"]{
+        width:100%; appearance:none; -webkit-appearance:none; height:30px; background:transparent; cursor:pointer; margin:0;
+      }
+      input[type="range"]::-webkit-slider-runnable-track{ height:6px; border-radius:3px; background:#34343f; }
+      input[type="range"]::-webkit-slider-thumb{
+        -webkit-appearance:none; width:22px; height:22px; border-radius:6px; margin-top:-8px;
+        background:var(--acc); border:2px solid #ffb59a; box-shadow:0 2px 6px rgba(0,0,0,.5);
+      }
+      input[type="range"]::-moz-range-track{ height:6px; border-radius:3px; background:#34343f; }
+      input[type="range"]::-moz-range-thumb{ width:20px; height:20px; border-radius:6px; background:var(--acc); border:2px solid #ffb59a; }
+
+      .seg{ display:flex; gap:6px; flex-wrap:wrap; }
+      .seg button{
+        flex:1 1 auto; min-height:40px; padding:8px 6px; border-radius:8px; cursor:pointer;
+        background:var(--panel3); color:var(--p-soft); border:1px solid var(--p-line);
+        font-family:"IBM Plex Mono", monospace; font-size:12px; font-weight:600; letter-spacing:.03em;
+      }
+      .seg button.on{ background:var(--acc); border-color:var(--acc); color:#fff; }
+      .seg.volt button.on{ background:var(--volt); border-color:var(--volt); color:#141416; }
+
+      .xypad{
+        position:relative; height:172px; border-radius:10px; cursor:crosshair; touch-action:none;
+        background:
+          linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px) 0 0/100% 25%,
+          linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px) 0 0/25% 100%,
+          #0a0a10;
+        border:1px solid var(--p-line); overflow:hidden;
+      }
+      .xypad .axis{ position:absolute; font-family:"IBM Plex Mono", monospace; font-size:10.5px; color:var(--p-soft); pointer-events:none; }
+      .xypad .dot{
+        position:absolute; width:22px; height:22px; border-radius:50%; background:var(--acc);
+        border:3px solid #fff; transform:translate(-50%,50%); pointer-events:none;
+        box-shadow:0 0 14px rgba(255,77,0,.8); bottom:0; left:50%;
+      }
+      .fxrow{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+      @media (max-width:700px){ .fxrow{ grid-template-columns:repeat(2,1fr); } }
+      .fx{ background:var(--panel3); border:1px solid var(--p-line); border-radius:10px; padding:10px; }
+      .fx button{
+        width:100%; min-height:42px; border-radius:8px; border:1px solid var(--p-line); cursor:pointer;
+        background:transparent; color:var(--p-soft); font-weight:700; font-family:inherit; font-size:14.5px; margin-bottom:8px;
+      }
+      .fx.on button{ background:var(--volt); border-color:var(--volt); color:#141416; }
+      .fx .ctl label{ font-size:11px; }
+
+      /* keyboard */
+      .kbwrap{ margin-top:16px; }
+      .kbtop{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; margin-bottom:10px; }
+      .octave{ display:flex; gap:6px; align-items:center; }
+      .octave .pbtn{ min-height:44px; }
+      .octave .cur{ font-family:"IBM Plex Mono", monospace; font-size:13px; color:var(--p-soft); min-width:86px; text-align:center; }
+      .kb{
+        position:relative; display:flex; height:172px; border-radius:0 0 12px 12px; overflow:hidden;
+        border:1px solid #000; background:#0a0a10; touch-action:none; user-select:none; -webkit-user-select:none;
+      }
+      .wk{
+        flex:1 1 0; background:linear-gradient(#fdfcf8, #e8e5da); border-right:1px solid #b9b4a4;
+        position:relative; cursor:pointer;
+      }
+      .wk:last-child{ border-right:none; }
+      .wk.down{ background:linear-gradient(var(--volt), #d9f06a); }
+      .wk .kn{
+        position:absolute; bottom:8px; left:0; right:0; text-align:center;
+        font-family:"IBM Plex Mono", monospace; font-size:10.5px; color:#8a8574; pointer-events:none;
+      }
+      .bk{
+        position:absolute; top:0; height:58%; background:linear-gradient(#2c2c34, #0c0c10);
+        border-radius:0 0 5px 5px; cursor:pointer; z-index:2; border:1px solid #000; border-top:none;
+      }
+      .bk.down{ background:linear-gradient(var(--acc), #c23a00); }
+      .hint{ font-family:"IBM Plex Mono", monospace; font-size:12px; color:var(--p-soft); margin-top:10px; }
+      .hint b{ color:var(--p-ink); }
+
+      /* ---------- SECTIONS ---------- */
+      section.block{ padding:56px 0 6px; }
+      h2{ font-size:clamp(30px, 5vw, 44px); font-weight:900; line-height:1.05; margin:0 0 10px; letter-spacing:-.01em; }
+      .lede{ color:var(--ink-soft); max-width:640px; margin:0 0 26px; }
+      .engines{ border-top:1.5px solid var(--line); }
+      .engine{
+        display:grid; grid-template-columns:110px 1fr; gap:8px 22px; padding:20px 0;
+        border-bottom:1.5px solid var(--line); align-items:baseline;
+      }
+      @media (max-width:560px){ .engine{ grid-template-columns:1fr; } }
+      .engine .num{ font-family:"IBM Plex Mono", monospace; font-size:13px; color:var(--acc); font-weight:600; }
+      .engine h3{ margin:0 0 4px; font-size:21px; font-weight:900; }
+      .engine p{ margin:0; color:var(--ink-soft); max-width:640px; }
+      .featlist{ display:grid; grid-template-columns:1fr 1fr; gap:0 34px; margin-top:6px; }
+      @media (max-width:640px){ .featlist{ grid-template-columns:1fr; } }
+      .featlist li{ list-style:none; padding:11px 0; border-bottom:1px solid var(--line); display:flex; gap:12px; }
+      .featlist ul{ margin:0; padding:0; }
+      .featlist .tick{ color:var(--acc); font-weight:900; flex:none; }
+      .featlist b{ display:block; }
+      .featlist span{ color:var(--ink-soft); font-size:15.5px; }
+
+      .story{
+        background:var(--card); border:1.5px solid var(--line); border-radius:16px; padding:30px;
+        display:grid; grid-template-columns:1.2fr .8fr; gap:30px;
+      }
+      @media (max-width:760px){ .story{ grid-template-columns:1fr; } }
+      .story h3{ margin:0 0 10px; font-size:24px; font-weight:900; }
+      .story p{ margin:0 0 12px; color:var(--ink-soft); }
+      .story p b{ color:var(--ink); }
+      .roadmap{ border-left:3px solid var(--acc); padding-left:18px; }
+      .roadmap div{ margin-bottom:16px; }
+      .roadmap .when{ font-family:"IBM Plex Mono", monospace; font-size:12px; color:var(--acc); font-weight:600; letter-spacing:.06em; }
+      .roadmap b{ display:block; margin:2px 0; }
+      .roadmap span{ color:var(--ink-soft); font-size:15.5px; }
+
+      /* updates */
+      .timeline{ position:relative; margin-top:8px; }
+      .update{
+        display:grid; grid-template-columns:170px 1fr; gap:6px 26px; padding:24px 0;
+        border-bottom:1.5px solid var(--line); align-items:start;
+      }
+      .update:first-child{ border-top:1.5px solid var(--line); }
+      @media (max-width:640px){ .update{ grid-template-columns:1fr; } }
+      .update .date{ font-family:"IBM Plex Mono", monospace; font-size:13px; color:var(--ink-soft); padding-top:4px; }
+      .update .badge{
+        display:inline-block; background:var(--acc); color:#fff; font-family:"IBM Plex Mono", monospace;
+        font-size:11px; font-weight:600; letter-spacing:.07em; padding:3px 9px; border-radius:999px; margin-bottom:8px;
+      }
+      .update .badge.plan{ background:transparent; border:1.5px solid var(--acc); color:var(--acc); }
+      .update h3{ margin:0 0 6px; font-size:21px; font-weight:900; }
+      .update p{ margin:0 0 8px; color:var(--ink-soft); max-width:640px; }
+      .update ul{ margin:0; padding-left:20px; color:var(--ink-soft); }
+      .update li{ margin-bottom:3px; }
+      .update li b, .update p b{ color:var(--ink); }
+
+      footer{ margin-top:64px; border-top:1.5px solid var(--line); padding:28px 0 44px; }
+      footer .frow{ display:flex; flex-wrap:wrap; gap:14px 30px; align-items:center; justify-content:space-between; }
+      footer a{ color:var(--ink); font-weight:700; text-decoration:none; border-bottom:2px solid var(--acc); padding:6px 2px; display:inline-block; min-height:36px; }
+      footer .fine{ color:var(--ink-soft); font-size:14.5px; margin-top:14px; }
+    </style>
+<meta content="Mikael v2.0 is Dube Home Records’ free browser-based DnB synthesizer with three engines and a full preset vault." name="description"/><meta content="website" property="og:type"/><meta content="Mikael v2.0 — DnB Synthesizer" property="og:title"/><meta content="Mikael v2.0 is Dube Home Records’ free browser-based DnB synthesizer with three engines and a full preset vault." property="og:description"/><meta content="https://dubehomerecords.com/mikael/" property="og:url"/><meta content="Dube Home Records" property="og:site_name"/><meta content="summary" name="twitter:card"/><meta content="Mikael v2.0 — DnB Synthesizer" name="twitter:title"/><meta content="Mikael v2.0 is Dube Home Records’ free browser-based DnB synthesizer with three engines and a full preset vault." name="twitter:description"/><link href="https://dubehomerecords.com/mikael/" rel="canonical"/></head>
+<body>
+<main class="wrap">
+<!-- HERO -->
+<header class="hero">
+<div class="hero-top">
+<span class="tag free">FREE TO PLAY</span>
+<span class="tag">DUBE HOME RECORDS</span>
+<span class="tag ghost">ALSO AT MIKAEL-DUBE.COM</span>
+</div>
+<h1>Mikael <span class="v">v2.0</span></h1>
+<p class="hero-sub">The DnB synthesizer. <em>Wavetable × FM × subtractive</em> — one engine built for bass weight and rave pressure.</p>
+<p class="hero-p">Fifty factory presets, a step arpeggiator, dual LFOs and envelopes, an XY filter pad and a full FX rack — running right here in your browser. No install, no account. Hit a key and it makes noise.</p>
+<div class="hero-cta">
+<a class="btn acc" href="#synth">▶ Play the synth</a>
+<a class="btn line" href="#updates">Latest updates</a>
+</div>
+<div class="specrow">
+<div class="spec"><b>50</b><span>FACTORY PRESETS</span></div>
+<div class="spec"><b>3-in-1</b><span>HYBRID ENGINE</span></div>
+<div class="spec"><b>174</b><span>BPM HOME TURF</span></div>
+<div class="spec"><b>$0</b><span>FREE — FOR NOW</span></div>
+</div>
+</header>
+<!-- SYNTH -->
+<section class="synth-sec" id="synth">
+<div class="panel">
+<div class="panel-head">
+<div class="brand">
+<div class="logo">Mikael<span>.</span></div>
+<div class="sub">DNB SYNTHESIZER — V2.0</div>
+</div>
+<div class="power" id="powerPill"><span class="dot"></span><span id="powerText">TAP A KEY TO POWER ON</span></div>
+</div>
+<div class="presetbar">
+<select aria-label="Factory preset" id="presetSel"></select>
+<button aria-label="Previous preset" class="pbtn" id="prevPreset">◀</button>
+<button aria-label="Next preset" class="pbtn" id="nextPreset">▶</button>
+<button class="pbtn acc" id="randomBtn">🎲 Randomize</button>
+</div>
+<canvas aria-hidden="true" height="148" id="scope" width="1000"></canvas>
+<div class="grid">
+<div class="mod span4">
+<h3>Oscillator <span class="val" id="waveVal">SAW</span></h3>
+<div class="seg" id="waveSeg">
+<button class="on" data-wave="sawtooth">SAW</button>
+<button data-wave="square">SQR</button>
+<button data-wave="triangle">TRI</button>
+<button data-wave="sine">SIN</button>
+<button data-wave="table">TABLE</button>
+</div>
+<div class="ctl" style="margin-top:14px">
+<label>FM AMOUNT <output id="fmOut">0%</output></label>
+<input id="fm" max="100" min="0" type="range" value="12"/>
+</div>
+<div class="ctl">
+<label>DETUNE <output id="detuneOut">+14¢</output></label>
+<input id="detune" max="60" min="0" type="range" value="14"/>
+</div>
+<div class="ctl">
+<label>GLIDE <output id="glideOut">0 ms</output></label>
+<input id="glide" max="400" min="0" type="range" value="0"/>
+</div>
+</div>
+<div class="mod span5">
+<h3>XY Filter Pad <span class="val" id="xyVal">—</span></h3>
+<div class="xypad" id="xypad">
+<span class="axis" style="top:8px; left:10px;">RESO ↑</span>
+<span class="axis" style="bottom:8px; right:10px;">CUTOFF →</span>
+<span class="axis" style="bottom:8px; left:10px;">DRAG ME</span>
+<div class="dot" id="xyDot"></div>
+</div>
+</div>
+<div class="mod span3">
+<h3>Filter</h3>
+<div class="ctl">
+<label>CUTOFF <output id="cutoffOut">1.2 kHz</output></label>
+<input id="cutoff" max="1000" min="0" type="range" value="620"/>
+</div>
+<div class="ctl">
+<label>RESONANCE <output id="resOut">6.0</output></label>
+<input id="res" max="100" min="0" type="range" value="30"/>
+</div>
+<div class="ctl">
+<label>ENV AMOUNT <output id="fenvOut">40%</output></label>
+<input id="fenv" max="100" min="0" type="range" value="40"/>
+</div>
+</div>
+<div class="mod span4">
+<h3>Amp Envelope</h3>
+<div class="ctl"><label>ATTACK <output id="atkOut">0.01 s</output></label><input id="atk" max="100" min="0" type="range" value="4"/></div>
+<div class="ctl"><label>DECAY <output id="decOut">0.25 s</output></label><input id="dec" max="100" min="0" type="range" value="25"/></div>
+<div class="ctl"><label>SUSTAIN <output id="susOut">70%</output></label><input id="sus" max="100" min="0" type="range" value="70"/></div>
+<div class="ctl"><label>RELEASE <output id="relOut">0.30 s</output></label><input id="rel" max="100" min="0" type="range" value="22"/></div>
+</div>
+<div class="mod span4">
+<h3>Dual LFO</h3>
+<div class="ctl"><label>RATE <output id="lfoRateOut">5.0 Hz</output></label><input id="lfoRate" max="100" min="0" type="range" value="38"/></div>
+<div class="ctl"><label>→ FILTER <output id="lfoFilOut">0%</output></label><input id="lfoFil" max="100" min="0" type="range" value="0"/></div>
+<div class="ctl"><label>→ PITCH <output id="lfoPitOut">0%</output></label><input id="lfoPit" max="100" min="0" type="range" value="0"/></div>
+<div class="ctl"><label>MASTER VOLUME <output id="volOut">80%</output></label><input id="vol" max="100" min="0" type="range" value="80"/></div>
+</div>
+<div class="mod span4">
+<h3>Arpeggiator <span class="val" id="arpState">OFF</span></h3>
+<div class="seg volt" id="arpSeg">
+<button class="on" data-arp="off">OFF</button>
+<button data-arp="up">UP</button>
+<button data-arp="down">DOWN</button>
+<button data-arp="updown">UP/DN</button>
+<button data-arp="random">RND</button>
+</div>
+<div class="ctl" style="margin-top:14px"><label>TEMPO <output id="bpmOut">174 BPM</output></label><input id="bpm" max="200" min="80" type="range" value="174"/></div>
+<div class="ctl"><label>RATE <output id="arpRateOut">1/16</output></label>
+<div class="seg" id="arpRateSeg">
+<button data-rate="4">1/4</button>
+<button data-rate="8">1/8</button>
+<button class="on" data-rate="16">1/16</button>
+</div>
+</div>
+</div>
+<div class="mod span12">
+<h3>FX Rack</h3>
+<div class="fxrow">
+<div class="fx" id="fxDist"><button type="button">DISTORTION</button>
+<div class="ctl"><label>DRIVE <output>55%</output></label><input id="distAmt" max="100" min="0" type="range" value="55"/></div></div>
+<div class="fx" id="fxChorus"><button type="button">CHORUS</button>
+<div class="ctl"><label>DEPTH <output>45%</output></label><input id="chorAmt" max="100" min="0" type="range" value="45"/></div></div>
+<div class="fx" id="fxDelay"><button type="button">DELAY</button>
+<div class="ctl"><label>MIX <output>35%</output></label><input id="delAmt" max="100" min="0" type="range" value="35"/></div></div>
+<div class="fx" id="fxVerb"><button type="button">REVERB</button>
+<div class="ctl"><label>MIX <output>40%</output></label><input id="verbAmt" max="100" min="0" type="range" value="40"/></div></div>
+</div>
+</div>
+</div>
+<div class="kbwrap">
+<div class="kbtop">
+<div class="octave">
+<button class="pbtn" id="octDown">− OCT</button>
+<span class="cur" id="octLabel">C3 – C5</span>
+<button class="pbtn" id="octUp">+ OCT</button>
+</div>
+<button class="pbtn" id="panicBtn">ALL NOTES OFF</button>
+</div>
+<div class="kb" id="kb"></div>
+<p class="hint">Play with mouse, touch, or your keyboard — <b>A W S E D F T G Y H U J K</b> covers an octave+. Hold chords with the arpeggiator on for instant DnB rolls.</p>
+</div>
+</div>
+</section>
+<!-- ENGINE -->
+<section class="block" id="engine">
+<h2>Three engines. One synth.</h2>
+<p class="lede">Most synths make you pick a lane. Mikael stacks all three synthesis types into a single voice, so a sound can start as a wavetable growl, get FM teeth, and still be tamed by a proper analog-style filter.</p>
+<div class="engines">
+<div class="engine">
+<div class="num">ENGINE 01</div>
+<div>
+<h3>Wavetable</h3>
+<p>Digital waveforms with harmonic movement baked in — the TABLE oscillator morphs through a rich harmonic series for that modern, aggressive DnB top-end.</p>
+</div>
+</div>
+<div class="engine">
+<div class="num">ENGINE 02</div>
+<div>
+<h3>FM</h3>
+<p>A dedicated modulator slams into the carrier's frequency. Dial the FM amount up for metallic growls, bells and tearing bass; keep it low for warmth and bite.</p>
+</div>
+</div>
+<div class="engine">
+<div class="num">ENGINE 03</div>
+<div>
+<h3>Subtractive</h3>
+<p>A resonant low-pass filter with its own envelope does the shaping. Sweep it from the XY pad with one finger — cutoff on X, resonance on Y — and hear the sound open up in real time.</p>
+</div>
+</div>
+</div>
+<div class="featlist">
+<ul>
+<li><span class="tick">▸</span><div><b>50 factory presets</b><span>Reese basses, neuro growls, jump-up leads, pads, plucks and FX — ready to play, ready to wreck.</span></div></li>
+<li><span class="tick">▸</span><div><b>Step arpeggiator</b><span>Up, down, up/down and random patterns at 1/4, 1/8 or 1/16, tempo-locked from 80 to 200 BPM.</span></div></li>
+<li><span class="tick">▸</span><div><b>Dual LFOs + dual envelopes</b><span>One LFO works the filter, the other works pitch. Amp and filter envelopes shape every note separately.</span></div></li>
+</ul>
+<ul>
+<li><span class="tick">▸</span><div><b>XY filter pad</b><span>Two filter dimensions under one finger — built for live sweeps and performance, not menu-diving.</span></div></li>
+<li><span class="tick">▸</span><div><b>FX rack</b><span>Distortion, chorus, delay and reverb, each with its own amount. Stack them for full-send sound design.</span></div></li>
+<li><span class="tick">▸</span><div><b>Runs anywhere</b><span>Pure Web Audio in the browser — phone, tablet or desktop. Also built into the Beatmaker tab of DHR Studio Suite.</span></div></li>
+</ul>
+</div>
+</section>
+<!-- STORY -->
+<section class="block" id="story">
+<h2>Named for Mikael.</h2>
+<div class="story">
+<div>
+<h3>A synth with his name on it</h3>
+<p>Producer <b>Simon Dube</b> of <b>Dube Home Records</b> built this synth and named it after his son, <b>Mikael</b>. It started life inside the DHR Studio Suite, grew into its own instrument, and now lives standalone — free to play, right in the browser.</p>
+<p>The plan from here: keep growing the standalone synth, then take it all the way to a <b>real VST plugin</b>. Every play, share and bit of support for the standalone version pushes that goal closer.</p>
+<p>And yes — it's still <b>free</b>. While it's free, it's free for everybody.</p>
+</div>
+<div class="roadmap">
+<div>
+<span class="when">DONE</span>
+<b>v1.0 — inside Studio Suite</b>
+<span>First version ships in the Beatmaker tab of DHR Studio Suite.</span>
+</div>
+<div>
+<span class="when">DONE</span>
+<b>v2.0 — standalone</b>
+<span>Hybrid engine rebuild, 50 presets, arpeggiator, XY pad, FX rack — live at mikael-dube.com and right here.</span>
+</div>
+<div>
+<span class="when">IN THE WORKS</span>
+<b>Hardware DNA</b>
+<span>Elements inspired by the Arturia MiniBrute are being worked into Mikael's design.</span>
+</div>
+<div>
+<span class="when">THE GOAL</span>
+<b>The VST plugin</b>
+<span>Standalone first — proceeds and momentum from it fund the full plugin version.</span>
+</div>
+</div>
+</div>
+</section>
+<!-- UPDATES -->
+<section class="block" id="updates">
+<h2>Updates</h2>
+<p class="lede">This page is home base for Mikael. Every update — new versions, new presets, new features, the road to the VST — gets posted here first.</p>
+<div class="timeline">
+<article class="update">
+<div class="date">NOVEMBER 2026</div>
+<div>
+<span class="badge">LATEST</span>
+<h3>Mikael gets a home of its own</h3>
+<p>The standalone synth now has its own dedicated space: the full playable v2.0 instrument, the story behind it, and this updates feed — the one place to follow everything Mikael from now on.</p>
+<ul>
+<li><b>Playable v2.0 synth</b> embedded right on the page — no install</li>
+<li><b>Updates section</b> launched — all future Mikael news lands here</li>
+<li>Still <b>free</b>, still live at <b>mikael-dube.com</b></li>
+</ul>
+</div>
+</article>
+<article class="update">
+<div class="date">NOVEMBER 2026</div>
+<div>
+<h3>v2.0 — the hybrid rebuild</h3>
+<p>Mikael grows from a Studio Suite extra into a full instrument. Version 2.0 rebuilds the voice around three stacked engines and adds the performance tools DnB producers actually reach for.</p>
+<ul>
+<li><b>Hybrid engine:</b> wavetable + FM + subtractive in one voice</li>
+<li><b>50 factory presets</b> — bass, leads, pads, plucks, keys, FX</li>
+<li><b>New:</b> step arpeggiator, dual LFOs, dual envelopes, XY filter pad, FX rack</li>
+<li>Also built into the <b>Beatmaker tab</b> of DHR Studio Suite</li>
+</ul>
+</div>
+</article>
+<article class="update">
+<div class="date">EARLIER</div>
+<div>
+<h3>v1.0 — born in the Studio Suite</h3>
+<p>The first Mikael ships inside DHR Studio Suite's Beatmaker — a DnB synth named after Simon Dube's son. It outgrows the tab fast, and the standalone version is born.</p>
+</div>
+</article>
+<article class="update">
+<div class="date">ON THE BENCH</div>
+<div>
+<span class="badge plan">IN DEVELOPMENT</span>
+<h3>What's next</h3>
+<p>Two things are on the bench: <b>MiniBrute-inspired hardware elements</b> being folded into Mikael's design, and the long road to a <b>real VST plugin</b> — funded by the standalone synth. Watch this section: when it ships, it ships here first.</p>
+</div>
+</article>
+</div>
+</section>
+<footer>
+<div class="frow">
+<div style="display:flex; gap:26px; flex-wrap:wrap;">
+<a href="/mikael/" rel="noopener" target="_blank">mikael-dube.com ↗</a>
+<a href="/" rel="noopener" target="_blank">dubehomerecords.com ↗</a>
+<a href="#synth">Back to the synth ↑</a>
+</div>
+<div class="mono" style="font-size:13px; color:var(--ink-soft);">MIKAEL v2.0 — DNB SYNTHESIZER</div>
+</div>
+<p class="fine">Built by Simon Dube · Dube Home Records · Named after Mikael · Free to play — headphones recommended, neighbours optional.</p>
+</footer>
+</main>
+<script>
+    (function(){
+      "use strict";
+      var $ = function(id){ return document.getElementById(id); };
+
+      /* ============ STATE ============ */
+      var P = {
+        wave:"sawtooth", fm:0.12, detune:14, glide:0,
+        cutoffN:0.62, res:6, fenv:0.40,
+        atk:0.01, dec:0.25, sus:0.70, rel:0.30,
+        lfoRate:5, lfoFil:0, lfoPit:0,
+        bpm:174, arp:"off", arpRate:16, baseOctave:3
+      };
+      var FX = { dist:{on:false,amt:0.55}, chor:{on:false,amt:0.45}, del:{on:false,amt:0.35}, verb:{on:false,amt:0.40} };
+
+      /* ============ PRESETS ============
+         [name, cat, wave, fm, detune, cutoffHz, res, atk, dec, sus, rel, fenv, lfoRate, lfoFil, lfoPit, glide] */
+      var RAW = [
+        ["Reese Classic","BASS","sawtooth",.10,26,720,5,.005,.30,.85,.25,.35,5,0,0,0],
+        ["Neuro Growl","BASS","table",.55,18,1500,11,.005,.22,.70,.20,.75,7,.25,0,0],
+        ["Sub Pressure","BASS","sine",.05,4,300,2,.01,.20,.95,.30,.15,3,0,0,0],
+        ["Jump Up Wobble","BASS","square",.20,12,1100,9,.005,.18,.75,.15,.65,6,.55,0,0],
+        ["Acid Squid","BASS","sawtooth",.08,8,2400,16,.003,.16,.55,.12,.85,9,0,0,30],
+        ["Foghorn","BASS","sawtooth",.15,20,500,7,.35,.40,.90,.40,.30,2,0,.08,120],
+        ["Rubber Bass","BASS","triangle",.30,6,900,6,.005,.14,.60,.15,.55,5,0,0,60],
+        ["Metallic Sub","BASS","sine",.70,0,650,4,.004,.25,.80,.20,.40,4,0,0,0],
+        ["Warehouse Reese","BASS","sawtooth",.12,34,880,6,.02,.35,.85,.35,.40,4,.10,0,0],
+        ["Dark Roller","BASS","sawtooth",.18,16,620,8,.008,.28,.82,.22,.50,5,.18,0,0],
+        ["Siren Bass","BASS","square",.35,10,1300,10,.01,.20,.70,.25,.60,3.2,0,.35,80],
+        ["Tearout","BASS","table",.65,22,1900,12,.003,.15,.65,.15,.80,8,.30,0,0],
+        ["Pluck Bass","BASS","triangle",.15,8,1400,7,.002,.12,.30,.12,.70,5,0,0,0],
+        ["Oldskool Jungle Sub","BASS","sine",.02,3,260,2,.01,.30,.95,.35,.10,2,0,0,0],
+        ["Rave Stab Lead","LEAD","sawtooth",.06,10,3200,4,.002,.18,.60,.18,.45,5,0,.06,0],
+        ["Hoover-ish","LEAD","sawtooth",.10,40,2100,5,.05,.30,.80,.30,.35,5.5,.12,.15,40],
+        ["Laser Lead","LEAD","square",.45,5,3800,8,.002,.20,.65,.15,.50,6,0,.20,90],
+        ["Detuned Supersaw","LEAD","sawtooth",.04,48,2900,3,.01,.30,.85,.30,.25,5,0,.05,0],
+        ["Chiptune Hero","LEAD","square",.10,0,4200,2,.002,.15,.70,.10,.30,6,0,.12,0],
+        ["Soft Sine Lead","LEAD","sine",.25,0,2600,2,.02,.25,.80,.25,.20,5,0,.18,60],
+        ["Screech","LEAD","table",.80,15,3400,13,.002,.12,.55,.12,.70,9,.20,.10,0],
+        ["Trance Gate Lead","LEAD","sawtooth",.08,22,2600,5,.005,.25,.75,.20,.40,8,.35,0,0],
+        ["Whistle Lead","LEAD","triangle",.05,0,3600,3,.03,.20,.75,.30,.15,5.5,0,.30,110],
+        ["Razor Lead","LEAD","sawtooth",.30,9,3900,9,.002,.16,.62,.14,.55,6,.08,.08,20],
+        ["Midnight Pad","PAD","sawtooth",.06,30,1100,3,.60,.60,.85,.90,.25,0.6,.25,.10,0],
+        ["Warehouse Chord","PAD","sawtooth",.10,24,1500,4,.25,.50,.80,.60,.35,1.2,.20,.06,0],
+        ["Glass Pad","PAD","triangle",.35,8,2300,3,.40,.55,.78,.80,.30,0.8,.15,.20,0],
+        ["Deep Space Pad","PAD","table",.20,18,900,5,.90,.70,.85,1.20,.45,0.4,.40,.15,0],
+        ["Warm Strings","PAD","sawtooth",.03,14,1800,2,.18,.45,.82,.55,.20,4.8,0,.08,0],
+        ["Frozen Choir","PAD","triangle",.15,20,1400,4,.70,.60,.88,1.0,.30,0.7,.22,.25,0],
+        ["Dub Chord","PAD","sawtooth",.12,12,1000,7,.01,.35,.65,.40,.55,2.5,.15,0,0],
+        ["Sunrise Pad","PAD","sawtooth",.05,26,2000,3,.45,.55,.84,.75,.28,1.0,.18,.08,0],
+        ["Kalimba Pluck","PLUCK","triangle",.40,0,2800,4,.001,.22,.05,.18,.50,5,0,0,0],
+        ["Pizzicato","PLUCK","triangle",.10,4,2400,3,.001,.14,.05,.10,.45,5,0,0,0],
+        ["Banjo Circuit","PLUCK","square",.20,6,2600,5,.001,.16,.08,.12,.55,5,0,0,0],
+        ["Rain Drop","PLUCK","sine",.55,0,3200,3,.001,.35,.02,.30,.40,5,0,.05,0],
+        ["Short & Sweet","PLUCK","sawtooth",.08,10,2200,4,.001,.12,.10,.10,.60,5,0,0,0],
+        ["Harp Gliss","PLUCK","triangle",.25,8,3400,2,.002,.45,.05,.40,.35,4,0,.08,0],
+        ["Toy Piano Pluck","PLUCK","square",.30,0,3000,3,.001,.20,.06,.16,.45,5,0,0,0],
+        ["Marimba-ish","PLUCK","sine",.45,0,2100,3,.001,.26,.04,.22,.45,5,0,0,0],
+        ["Velvet Keys","KEYS","triangle",.20,4,1900,2,.005,.35,.55,.35,.30,4.5,0,.06,0],
+        ["Lo-Fi EP","KEYS","sine",.35,6,1500,2,.004,.40,.45,.40,.25,3.5,.08,.12,0],
+        ["Church Organ","KEYS","sawtooth",.05,8,2400,2,.01,.30,.92,.25,.15,5,0,.04,0],
+        ["Music Box","KEYS","sine",.60,0,3800,2,.001,.50,.03,.45,.30,5,0,.03,0],
+        ["Dusty Rhodes","KEYS","triangle",.28,10,1300,2,.006,.45,.50,.45,.28,4,0,.10,0],
+        ["Alarm Clock","FX","square",.15,0,4000,6,.001,.08,.40,.08,.40,12,0,.40,0],
+        ["UFO Landing","FX","sine",.50,0,1800,6,.60,.60,.70,.90,.50,0.8,.30,.60,200],
+        ["Static Storm","FX","table",.90,30,5000,10,.05,.50,.70,.60,.60,11,.45,.20,0],
+        ["Bubble Machine","FX","sine",.75,0,2600,5,.002,.18,.10,.15,.55,7,.20,.45,0],
+        ["Heartbeat","FX","sine",.10,0,220,3,.01,.12,.20,.30,.30,1.1,.35,0,0]
+      ];
+      var CATS = ["ALL","BASS","LEAD","PAD","PLUCK","KEYS","FX"];
+      var PRESETS = RAW.map(function(r){
+        return { name:r[0], cat:r[1], wave:r[2], fm:r[3], detune:r[4], cutoff:r[5], res:r[6],
+                 atk:r[7], dec:r[8], sus:r[9], rel:r[10], fenv:r[11], lfoRate:r[12], lfoFil:r[13], lfoPit:r[14], glide:r[15] };
+      });
+
+      /* ============ AUDIO ============ */
+      var ctx=null, master, analyser, comp;
+      var lfo1, lfo1Fil, lfo2, lfo2Pit;
+      var distNode, distGain, chorIn, chorGain, delSend, delGain, verbSend, verbGain;
+      var tableWave=null;
+      var voices = {};   // midi -> voice
+      var held = [];     // held midis in press order (for arp)
+      var lastFreq = 0;
+
+      function mtof(m){ return 440 * Math.pow(2, (m-69)/12); }
+      function cutoffToN(f){ return Math.min(1, Math.max(0, Math.log(f/80) / Math.log(12000/80))); }
+      function nToCutoff(n){ return 80 * Math.pow(12000/80, n); }
+      function fmtFreq(f){ return f >= 1000 ? (f/1000).toFixed(1).replace(/\.0$/,"") + " kHz" : Math.round(f) + " Hz"; }
+
+      function makeImpulse(dur, decay){
+        var rate = ctx.sampleRate, len = rate * dur;
+        var buf = ctx.createBuffer(2, len, rate);
+        for (var c=0; c<2; c++){
+          var d = buf.getChannelData(c);
+          for (var i=0; i<len; i++){ d[i] = (Math.random()*2-1) * Math.pow(1 - i/len, decay); }
+        }
+        return buf;
+      }
+      function makeTableWave(){
+        var n = 32, real = new Float32Array(n), imag = new Float32Array(n);
+        for (var i=1; i<n; i++){ imag[i] = (1/i) * (0.6 + 0.4*Math.sin(i*1.7)) * (i%3===0 ? 0.4 : 1); }
+        return ctx.createPeriodicWave(real, imag);
+      }
+      function distCurve(amount){
+        var n = 256, curve = new Float32Array(n), k = amount * 90;
+        for (var i=0; i<n; i++){ var x = i*2/n - 1; curve[i] = (3+k)*x*20*(Math.PI/180) / (Math.PI + k*Math.abs(x)); }
+        return curve;
+      }
+
+      function initAudio(){
+        if (ctx) { if (ctx.state === "suspended") ctx.resume(); return; }
+        var AC = window.AudioContext || window.webkitAudioContext;
+        ctx = new AC();
+
+        comp = ctx.createDynamicsCompressor();
+        comp.threshold.value = -14; comp.ratio.value = 5; comp.knee.value = 18;
+        comp.connect(ctx.destination);
+
+        analyser = ctx.createAnalyser(); analyser.fftSize = 2048;
+        analyser.connect(comp);
+
+        master = ctx.createGain(); master.gain.value = $("vol").value/100 * 0.9;
+        master.connect(analyser);
+
+        tableWave = makeTableWave();
+
+        /* LFOs */
+        lfo1 = ctx.createOscillator(); lfo1.frequency.value = P.lfoRate;
+        lfo1Fil = ctx.createGain(); lfo1Fil.gain.value = 0;
+        lfo1.connect(lfo1Fil); lfo1.start();
+        lfo2 = ctx.createOscillator(); lfo2.frequency.value = P.lfoRate * 0.99;
+        lfo2Pit = ctx.createGain(); lfo2Pit.gain.value = 0;
+        lfo2.connect(lfo2Pit); lfo2.start();
+
+        /* FX */
+        distNode = ctx.createWaveShaper(); distNode.curve = distCurve(FX.dist.amt); distNode.oversample = "2x";
+        distGain = ctx.createGain(); distGain.gain.value = 0;
+        distNode.connect(distGain); distGain.connect(master);
+
+        chorIn = ctx.createGain();
+        var chorDelay = ctx.createDelay(0.1); chorDelay.delayTime.value = 0.022;
+        var chorLfo = ctx.createOscillator(); chorLfo.frequency.value = 1.4;
+        var chorLfoG = ctx.createGain(); chorLfoG.gain.value = 0.006;
+        chorLfo.connect(chorLfoG); chorLfoG.connect(chorDelay.delayTime); chorLfo.start();
+        chorGain = ctx.createGain(); chorGain.gain.value = 0;
+        chorIn.connect(chorDelay); chorDelay.connect(chorGain); chorGain.connect(master);
+
+        delSend = ctx.createGain();
+        var delay = ctx.createDelay(2); delay.delayTime.value = 60/P.bpm/2;
+        var fb = ctx.createGain(); fb.gain.value = 0.34;
+        delGain = ctx.createGain(); delGain.gain.value = 0;
+        delSend.connect(delay); delay.connect(fb); fb.connect(delay);
+        delay.connect(delGain); delGain.connect(master);
+        delayNodeRef = delay;
+
+        var verb = ctx.createConvolver(); verb.buffer = makeImpulse(2.4, 2.6);
+        verbSend = ctx.createGain();
+        verbGain = ctx.createGain(); verbGain.gain.value = 0;
+        verbSend.connect(verb); verb.connect(verbGain); verbGain.connect(master);
+
+        applyFx();
+        $("powerPill").classList.add("on");
+        $("powerText").textContent = "POWER ON — AUDIO LIVE";
+        drawScope();
+      }
+      var delayNodeRef = null;
+
+      function applyFx(){
+        if (!ctx) return;
+        var t = ctx.currentTime;
+        distGain.gain.setTargetAtTime(FX.dist.on ? 0.8 : 0, t, 0.03);
+        chorGain.gain.setTargetAtTime(FX.chor.on ? FX.chor.amt * 0.8 : 0, t, 0.03);
+        delGain.gain.setTargetAtTime(FX.del.on ? FX.del.amt : 0, t, 0.03);
+        verbGain.gain.setTargetAtTime(FX.verb.on ? FX.verb.amt * 0.9 : 0, t, 0.03);
+        distNode.curve = distCurve(FX.dist.amt);
+      }
+
+      function startVoice(midi, vel){
+        if (!ctx) return;
+        stopVoice(midi, true);
+        var t = ctx.currentTime;
+        var freq = mtof(midi);
+
+        var osc1 = ctx.createOscillator(), osc2 = ctx.createOscillator();
+        if (P.wave === "table"){ osc1.setPeriodicWave(tableWave); osc2.setPeriodicWave(tableWave); }
+        else { osc1.type = P.wave; osc2.type = P.wave; }
+        var startF = (P.glide > 0 && lastFreq) ? lastFreq : freq;
+        osc1.frequency.setValueAtTime(startF, t);
+        osc2.frequency.setValueAtTime(startF, t);
+        if (P.glide > 0 && lastFreq && lastFreq !== freq){
+          osc1.frequency.exponentialRampToValueAtTime(freq, t + P.glide/1000);
+          osc2.frequency.exponentialRampToValueAtTime(freq, t + P.glide/1000);
+        }
+        osc2.detune.value = P.detune;
+        lfo2Pit.connect(osc1.detune); lfo2Pit.connect(osc2.detune);
+
+        var fmOsc = ctx.createOscillator(); fmOsc.type = "sine"; fmOsc.frequency.value = freq * 2;
+        var fmGain = ctx.createGain(); fmGain.gain.value = freq * P.fm * 2.2;
+        fmOsc.connect(fmGain); fmGain.connect(osc1.frequency); fmGain.connect(osc2.frequency);
+
+        var filter = ctx.createBiquadFilter(); filter.type = "lowpass"; filter.Q.value = P.res;
+        var base = nToCutoff(P.cutoffN);
+        var peak = Math.min(14000, base + P.fenv * 7000);
+        filter.frequency.setValueAtTime(peak, t);
+        filter.frequency.exponentialRampToValueAtTime(Math.max(60, base), t + Math.max(0.03, P.dec));
+        lfo1Fil.connect(filter.frequency);
+
+        var vca = ctx.createGain();
+        vca.gain.setValueAtTime(0, t);
+        vca.gain.linearRampToValueAtTime(vel, t + Math.max(0.002, P.atk));
+        vca.gain.linearRampToValueAtTime(Math.max(0.001, P.sus * vel), t + Math.max(0.002, P.atk) + P.dec);
+
+        osc1.connect(filter); osc2.connect(filter);
+        filter.connect(vca);
+        vca.connect(master);
+        vca.connect(distNode); vca.connect(chorIn); vca.connect(delSend); vca.connect(verbSend);
+
+        osc1.start(t); osc2.start(t); fmOsc.start(t);
+        voices[midi] = { osc1:osc1, osc2:osc2, fm:fmOsc, vca:vca, filter:filter };
+        lastFreq = freq;
+      }
+
+      function stopVoice(midi, instant){
+        var v = voices[midi]; if (!v) return;
+        delete voices[midi];
+        var t = ctx.currentTime;
+        var rel = instant ? 0.03 : Math.max(0.03, P.rel);
+        try {
+          v.vca.gain.cancelScheduledValues(t);
+          v.vca.gain.setValueAtTime(v.vca.gain.value, t);
+          v.vca.gain.linearRampToValueAtTime(0, t + rel);
+          lfo1Fil.disconnect(v.filter.frequency);
+          lfo2Pit.disconnect(v.osc1.detune); lfo2Pit.disconnect(v.osc2.detune);
+          v.osc1.stop(t + rel + 0.05); v.osc2.stop(t + rel + 0.05); v.fm.stop(t + rel + 0.05);
+        } catch(e){}
+      }
+
+      function allOff(){
+        Object.keys(voices).forEach(function(m){ stopVoice(+m, true); });
+        held = [];
+        document.querySelectorAll(".wk.down,.bk.down").forEach(function(k){ k.classList.remove("down"); });
+      }
+
+      /* ============ ARPEGGIATOR ============ */
+      var arpTimer = null, arpIdx = 0, arpDir = 1, arpCurrent = null;
+      function arpStepDur(){ return (60 / P.bpm) * (4 / P.arpRate); }
+      function arpTick(){
+        if (!held.length){ if (arpCurrent !== null){ stopVoice(arpCurrent); arpCurrent = null; } return; }
+        var notes = held.slice().sort(function(a,b){ return a-b; });
+        var n;
+        if (P.arp === "up"){ n = notes[arpIdx % notes.length]; arpIdx++; }
+        else if (P.arp === "down"){ n = notes[notes.length - 1 - (arpIdx % notes.length)]; arpIdx++; }
+        else if (P.arp === "random"){ n = notes[Math.floor(Math.random()*notes.length)]; }
+        else { /* updown */
+          n = notes[arpIdx];
+          arpIdx += arpDir;
+          if (arpIdx >= notes.length - 1){ arpIdx = notes.length - 1; arpDir = -1; }
+          if (arpIdx <= 0){ arpIdx = 0; arpDir = 1; }
+        }
+        if (arpCurrent !== null && arpCurrent !== n) stopVoice(arpCurrent, true);
+        startVoice(n, 0.9);
+        arpCurrent = n;
+        var dur = arpStepDur();
+        setTimeout(function(){ if (arpCurrent === n && P.arp !== "off") stopVoice(n, true); }, dur * 620);
+      }
+      function arpSync(){
+        if (arpTimer){ clearInterval(arpTimer); arpTimer = null; }
+        if (P.arp !== "off" && ctx){
+          arpIdx = 0; arpDir = 1;
+          arpTick();
+          arpTimer = setInterval(arpTick, arpStepDur() * 1000);
+        } else if (arpCurrent !== null){ stopVoice(arpCurrent); arpCurrent = null; }
+      }
+
+      function noteOn(midi){
+        initAudio();
+        if (held.indexOf(midi) === -1) held.push(midi);
+        if (P.arp === "off") startVoice(midi, 0.95);
+        else if (!arpTimer) arpSync();
+      }
+      function noteOff(midi){
+        var i = held.indexOf(midi); if (i !== -1) held.splice(i, 1);
+        if (P.arp === "off") stopVoice(midi);
+        else if (!held.length && arpCurrent !== null){ stopVoice(arpCurrent); arpCurrent = null; }
+      }
+
+      /* ============ SCOPE ============ */
+      function drawScope(){
+        var c = $("scope"), g = c.getContext("2d");
+        var data = new Uint8Array(analyser.fftSize);
+        (function frame(){
+          requestAnimationFrame(frame);
+          analyser.getByteTimeDomainData(data);
+          g.fillStyle = "#0a0a10"; g.fillRect(0,0,c.width,c.height);
+          g.strokeStyle = "rgba(255,255,255,0.06)"; g.lineWidth = 1;
+          g.beginPath(); g.moveTo(0, c.height/2); g.lineTo(c.width, c.height/2); g.stroke();
+          g.strokeStyle = "#b7e01e"; g.lineWidth = 2.5; g.beginPath();
+          var step = Math.ceil(data.length / c.width);
+          for (var x=0; x<c.width; x++){
+            var y = (data[x*step]/255) * c.height;
+            if (x===0) g.moveTo(x,y); else g.lineTo(x,y);
+          }
+          g.stroke();
+        })();
+      }
+
+      /* ============ KEYBOARD UI ============ */
+      var kb = $("kb");
+      var WHITE = [0,2,4,5,7,9,11];
+      var keyEls = {};
+      function buildKb(){
+        kb.innerHTML = ""; keyEls = {};
+        var base = 12 * (P.baseOctave + 1); // C of base octave
+        var total = 25; // C..C two octaves + 1
+        var whiteCount = 0, i, midi, isWhite;
+        for (i=0; i<total; i++){
+          midi = base + i;
+          isWhite = WHITE.indexOf(midi % 12) !== -1;
+          if (isWhite) whiteCount++;
+        }
+        var wIndex = 0;
+        for (i=0; i<total; i++){
+          midi = base + i;
+          isWhite = WHITE.indexOf(midi % 12) !== -1;
+          var el = document.createElement("div");
+          el.setAttribute("role", "button");
+          if (isWhite){
+            el.className = "wk"; el.dataset.midi = midi;
+            var names = ["C","D","E","F","G","A","B"];
+            el.setAttribute("aria-label", "Play note " + names[WHITE.indexOf(midi%12)] + (Math.floor(midi/12)-1));
+            var nm = document.createElement("span"); nm.className = "kn";
+            nm.textContent = names[WHITE.indexOf(midi%12)] + (Math.floor(midi/12)-1);
+            el.appendChild(nm);
+            kb.appendChild(el); wIndex++;
+          } else {
+            el.className = "bk"; el.dataset.midi = midi;
+            var sharps = {1:"C#",3:"D#",6:"F#",8:"G#",10:"A#"};
+            el.setAttribute("aria-label", "Play note " + sharps[midi%12] + (Math.floor(midi/12)-1));
+            el.style.width = (100/whiteCount * 0.62) + "%";
+            el.style.left = "calc(" + ((wIndex)/whiteCount*100) + "% - " + (100/whiteCount*0.31) + "%)";
+            kb.appendChild(el);
+          }
+          keyEls[midi] = el;
+          bindKey(el, midi);
+        }
+        $("octLabel").textContent = "C" + P.baseOctave + " – C" + (P.baseOctave + 2);
+      }
+      function bindKey(el, midi){
+        el.addEventListener("pointerdown", function(e){
+          e.preventDefault(); el.setPointerCapture(e.pointerId);
+          el.classList.add("down"); noteOn(midi);
+        });
+        function up(){ if (el.classList.contains("down")){ el.classList.remove("down"); noteOff(midi); } }
+        el.addEventListener("pointerup", up);
+        el.addEventListener("pointercancel", up);
+        el.addEventListener("lostpointercapture", up);
+      }
+
+      /* computer keyboard */
+      var KEYMAP = { a:0, w:1, s:2, e:3, d:4, f:5, t:6, g:7, y:8, h:9, u:10, j:11, k:12, o:13, l:14, p:15, ";":16 };
+      var kbHeld = {};
+      document.addEventListener("keydown", function(e){
+        if (e.repeat || e.metaKey || e.ctrlKey) return;
+        var tag = (e.target.tagName || "").toLowerCase();
+        if (tag === "input" || tag === "select" || tag === "textarea") return;
+        var k = e.key.toLowerCase();
+        if (!(k in KEYMAP)) return;
+        var midi = 12 * (P.baseOctave + 1) + KEYMAP[k];
+        kbHeld[k] = midi;
+        if (keyEls[midi]) keyEls[midi].classList.add("down");
+        noteOn(midi);
+      });
+      document.addEventListener("keyup", function(e){
+        var k = e.key.toLowerCase();
+        if (!(k in kbHeld)) return;
+        var midi = kbHeld[k]; delete kbHeld[k];
+        if (keyEls[midi]) keyEls[midi].classList.remove("down");
+        noteOff(midi);
+      });
+
+      /* ============ UI WIRING ============ */
+      function setSeg(segEl, attr, val){
+        segEl.querySelectorAll("button").forEach(function(b){ b.classList.toggle("on", b.dataset[attr] === String(val)); });
+      }
+      function syncXY(){
+        var dot = $("xyDot");
+        dot.style.left = (P.cutoffN * 100) + "%";
+        dot.style.bottom = (P.res / 20 * 100) + "%";
+        $("xyVal").textContent = fmtFreq(nToCutoff(P.cutoffN)) + " · Q " + P.res.toFixed(1);
+        $("cutoffOut").textContent = fmtFreq(nToCutoff(P.cutoffN));
+        $("resOut").textContent = P.res.toFixed(1);
+        $("cutoff").value = Math.round(P.cutoffN * 1000);
+        $("res").value = Math.round(P.res / 20 * 100);
+      }
+      function refreshLfo(){
+        if (!ctx) return;
+        lfo1.frequency.value = P.lfoRate; lfo2.frequency.value = P.lfoRate * 0.99;
+        lfo1Fil.gain.value = P.lfoFil * nToCutoff(P.cutoffN) * 0.9;
+        lfo2Pit.gain.value = P.lfoPit * 45;
+      }
+
+      function applyPreset(pr){
+        P.wave = pr.wave; P.fm = pr.fm; P.detune = pr.detune; P.cutoffN = cutoffToN(pr.cutoff);
+        P.res = pr.res; P.atk = pr.atk; P.dec = pr.dec; P.sus = pr.sus; P.rel = pr.rel;
+        P.fenv = pr.fenv; P.lfoRate = pr.lfoRate; P.lfoFil = pr.lfoFil; P.lfoPit = pr.lfoPit; P.glide = pr.glide;
+        /* reflect in controls */
+        setSeg($("waveSeg"), "wave", P.wave);
+        $("waveVal").textContent = {sawtooth:"SAW",square:"SQR",triangle:"TRI",sine:"SIN",table:"TABLE"}[P.wave];
+        $("fm").value = Math.round(P.fm*100); $("fmOut").textContent = Math.round(P.fm*100) + "%";
+        $("detune").value = P.detune; $("detuneOut").textContent = "+" + P.detune + "¢";
+        $("glide").value = P.glide; $("glideOut").textContent = P.glide + " ms";
+        $("fenv").value = Math.round(P.fenv*100); $("fenvOut").textContent = Math.round(P.fenv*100) + "%";
+        $("atk").value = Math.round(P.atk/2*100); $("atkOut").textContent = P.atk.toFixed(2) + " s";
+        $("dec").value = Math.round(P.dec/1*100); $("decOut").textContent = P.dec.toFixed(2) + " s";
+        $("sus").value = Math.round(P.sus*100); $("susOut").textContent = Math.round(P.sus*100) + "%";
+        $("rel").value = Math.round((P.rel-0.05)/1.35*100); $("relOut").textContent = P.rel.toFixed(2) + " s";
+        $("lfoRate").value = Math.round(Math.log(P.lfoRate/0.1)/Math.log(200)*100); $("lfoRateOut").textContent = P.lfoRate.toFixed(1) + " Hz";
+        $("lfoFil").value = Math.round(P.lfoFil*100); $("lfoFilOut").textContent = Math.round(P.lfoFil*100) + "%";
+        $("lfoPit").value = Math.round(P.lfoPit*100); $("lfoPitOut").textContent = Math.round(P.lfoPit*100) + "%";
+        syncXY(); refreshLfo();
+      }
+
+      /* preset select */
+      var sel = $("presetSel");
+      CATS.slice(1).forEach(function(cat){
+        var grp = document.createElement("optgroup"); grp.label = cat;
+        PRESETS.forEach(function(pr, i){ if (pr.cat === cat){
+          var o = document.createElement("option"); o.value = i; o.textContent = pr.name; grp.appendChild(o);
+        }});
+        sel.appendChild(grp);
+      });
+      sel.addEventListener("change", function(){ applyPreset(PRESETS[+sel.value]); });
+      $("prevPreset").addEventListener("click", function(){
+        var i = (+sel.value - 1 + PRESETS.length) % PRESETS.length; sel.value = i; applyPreset(PRESETS[i]);
+      });
+      $("nextPreset").addEventListener("click", function(){
+        var i = (+sel.value + 1) % PRESETS.length; sel.value = i; applyPreset(PRESETS[i]);
+      });
+      $("randomBtn").addEventListener("click", function(){
+        var waves = ["sawtooth","square","triangle","sine","table"];
+        applyPreset({
+          name:"Random", wave: waves[Math.floor(Math.random()*waves.length)],
+          fm: Math.random()*0.8, detune: Math.floor(Math.random()*50),
+          cutoff: 200 + Math.random()*3800, res: 1 + Math.random()*16,
+          atk: Math.random()*0.3, dec: 0.08 + Math.random()*0.4, sus: 0.2 + Math.random()*0.75,
+          rel: 0.1 + Math.random()*0.8, fenv: Math.random(),
+          lfoRate: 0.5 + Math.random()*10, lfoFil: Math.random()*0.5, lfoPit: Math.random()*0.3,
+          glide: Math.random() < 0.3 ? Math.floor(Math.random()*150) : 0
+        });
+      });
+
+      /* oscillator */
+      $("waveSeg").querySelectorAll("button").forEach(function(b){
+        b.addEventListener("click", function(){
+          P.wave = b.dataset.wave; setSeg($("waveSeg"), "wave", P.wave);
+          $("waveVal").textContent = b.textContent;
+        });
+      });
+      $("fm").addEventListener("input", function(){ P.fm = this.value/100; $("fmOut").textContent = this.value + "%"; });
+      $("detune").addEventListener("input", function(){ P.detune = +this.value; $("detuneOut").textContent = "+" + this.value + "¢"; });
+      $("glide").addEventListener("input", function(){ P.glide = +this.value; $("glideOut").textContent = this.value + " ms"; });
+
+      /* filter */
+      $("cutoff").addEventListener("input", function(){ P.cutoffN = this.value/1000; syncXY(); refreshLfo(); });
+      $("res").addEventListener("input", function(){ P.res = this.value/100*20; syncXY(); });
+      $("fenv").addEventListener("input", function(){ P.fenv = this.value/100; $("fenvOut").textContent = this.value + "%"; });
+
+      /* XY pad */
+      var pad = $("xypad"), padDrag = false;
+      function padMove(e){
+        var r = pad.getBoundingClientRect();
+        var x = Math.min(1, Math.max(0, (e.clientX - r.left)/r.width));
+        var y = Math.min(1, Math.max(0, 1 - (e.clientY - r.top)/r.height));
+        P.cutoffN = x; P.res = 0.5 + y * 19.5;
+        syncXY(); refreshLfo();
+      }
+      pad.addEventListener("pointerdown", function(e){ padDrag = true; pad.setPointerCapture(e.pointerId); padMove(e); });
+      pad.addEventListener("pointermove", function(e){ if (padDrag) padMove(e); });
+      pad.addEventListener("pointerup", function(){ padDrag = false; });
+      pad.addEventListener("pointercancel", function(){ padDrag = false; });
+
+      /* envelope */
+      $("atk").addEventListener("input", function(){ P.atk = this.value/100*2; $("atkOut").textContent = P.atk.toFixed(2) + " s"; });
+      $("dec").addEventListener("input", function(){ P.dec = this.value/100*1; $("decOut").textContent = P.dec.toFixed(2) + " s"; });
+      $("sus").addEventListener("input", function(){ P.sus = this.value/100; $("susOut").textContent = this.value + "%"; });
+      $("rel").addEventListener("input", function(){ P.rel = 0.05 + this.value/100*1.35; $("relOut").textContent = P.rel.toFixed(2) + " s"; });
+
+      /* LFO + volume */
+      $("lfoRate").addEventListener("input", function(){ P.lfoRate = 0.1 * Math.pow(200, this.value/100); $("lfoRateOut").textContent = P.lfoRate.toFixed(1) + " Hz"; refreshLfo(); });
+      $("lfoFil").addEventListener("input", function(){ P.lfoFil = this.value/100; $("lfoFilOut").textContent = this.value + "%"; refreshLfo(); });
+      $("lfoPit").addEventListener("input", function(){ P.lfoPit = this.value/100; $("lfoPitOut").textContent = this.value + "%"; refreshLfo(); });
+      $("vol").addEventListener("input", function(){ $("volOut").textContent = this.value + "%"; if (master) master.gain.setTargetAtTime(this.value/100*0.9, ctx.currentTime, 0.02); });
+
+      /* arp */
+      $("arpSeg").querySelectorAll("button").forEach(function(b){
+        b.addEventListener("click", function(){
+          P.arp = b.dataset.arp; setSeg($("arpSeg"), "arp", P.arp);
+          $("arpState").textContent = P.arp.toUpperCase();
+          if (ctx) arpSync();
+          if (P.arp === "off") allOff();
+        });
+      });
+      $("arpRateSeg").querySelectorAll("button").forEach(function(b){
+        b.addEventListener("click", function(){
+          P.arpRate = +b.dataset.rate; setSeg($("arpRateSeg"), "rate", P.arpRate);
+          $("arpRateOut").textContent = "1/" + P.arpRate;
+          if (ctx && P.arp !== "off") arpSync();
+        });
+      });
+      $("bpm").addEventListener("input", function(){
+        P.bpm = +this.value; $("bpmOut").textContent = P.bpm + " BPM";
+        if (delayNodeRef) delayNodeRef.delayTime.setTargetAtTime(60/P.bpm/2, ctx.currentTime, 0.05);
+        if (ctx && P.arp !== "off") arpSync();
+      });
+
+      /* FX toggles */
+      [["fxDist","dist","distAmt"],["fxChorus","chor","chorAmt"],["fxDelay","del","delAmt"],["fxVerb","verb","verbAmt"]].forEach(function(cfg){
+        var box = $(cfg[0]);
+        box.querySelector("button").addEventListener("click", function(){
+          initAudio();
+          FX[cfg[1]].on = !FX[cfg[1]].on;
+          box.classList.toggle("on", FX[cfg[1]].on);
+          applyFx();
+        });
+        $(cfg[2]).addEventListener("input", function(){
+          FX[cfg[1]].amt = this.value/100;
+          this.closest(".ctl").querySelector("output").textContent = this.value + "%";
+          applyFx();
+        });
+      });
+
+      /* octave + panic */
+      $("octDown").addEventListener("click", function(){ if (P.baseOctave > 1){ allOff(); P.baseOctave--; buildKb(); } });
+      $("octUp").addEventListener("click", function(){ if (P.baseOctave < 5){ allOff(); P.baseOctave++; buildKb(); } });
+      $("panicBtn").addEventListener("click", function(){ initAudio(); allOff(); });
+
+      /* init */
+      buildKb();
+      sel.value = 0;
+      applyPreset(PRESETS[0]);
+    })();
+    </script>
+</body>
+</html>
