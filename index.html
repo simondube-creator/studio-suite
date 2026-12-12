@@ -99,6 +99,73 @@ Error generating stack: `+l.message+`
       src="https://manus-analytics.com/umami"
       data-website-id="9965e967-0ac4-433d-b747-d6b8a9c26b46"></script>
 
+    <!-- DHR Blogs menu: page-level navigation for the Sample Store only. -->
+    <script>
+      (function () {
+        var links = [
+          ["Da Hustler King", "/da-hustler-king/"],
+          ["Links", "/links/"],
+          ["Studio Suite", "/studio-suite/"],
+          ["Mikael", "/mikael/"],
+          ["Command Center", "/command-center/"]
+        ];
+
+        function addBlogsMenu() {
+          var sampleStore = document.querySelector('[data-loc^="client/src/components/SampleStore.tsx"]');
+          if (!sampleStore || document.getElementById("dhr-blogs-nav")) return;
+
+          sampleStore.style.position = "relative";
+          var nav = document.createElement("div");
+          nav.id = "dhr-blogs-nav";
+          nav.style.cssText = "position:absolute;top:18px;right:18px;z-index:30;font-family:Rajdhani,Arial,sans-serif";
+
+          var button = document.createElement("button");
+          button.type = "button";
+          button.setAttribute("aria-expanded", "false");
+          button.setAttribute("aria-controls", "dhr-blogs-menu");
+          button.textContent = "Blogs";
+          button.style.cssText = "border:1px solid rgba(212,175,55,.65);border-radius:7px;background:rgba(7,7,11,.92);color:#e6c866;padding:8px 13px;font:700 12px/1 Rajdhani,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.28)";
+
+          var menu = document.createElement("div");
+          menu.id = "dhr-blogs-menu";
+          menu.hidden = true;
+          menu.style.cssText = "position:absolute;top:calc(100% + 8px);right:0;min-width:190px;padding:6px;border:1px solid rgba(212,175,55,.5);border-radius:8px;background:rgba(10,10,14,.98);box-shadow:0 12px 32px rgba(0,0,0,.45)";
+
+          links.forEach(function (item) {
+            var link = document.createElement("a");
+            link.href = item[1];
+            link.textContent = item[0];
+            link.style.cssText = "display:block;padding:9px 11px;border-radius:5px;color:#f1f3fb;text-decoration:none;font:600 13px/1.2 Rajdhani,Arial,sans-serif;letter-spacing:.04em";
+            link.addEventListener("mouseenter", function () { link.style.background = "rgba(212,175,55,.14)"; link.style.color = "#e6c866"; });
+            link.addEventListener("mouseleave", function () { link.style.background = "transparent"; link.style.color = "#f1f3fb"; });
+            menu.appendChild(link);
+          });
+
+          function closeMenu() {
+            menu.hidden = true;
+            button.setAttribute("aria-expanded", "false");
+          }
+          button.addEventListener("click", function () {
+            menu.hidden = !menu.hidden;
+            button.setAttribute("aria-expanded", String(!menu.hidden));
+          });
+          document.addEventListener("click", function (event) {
+            if (!nav.contains(event.target)) closeMenu();
+          });
+          document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape") closeMenu();
+          });
+
+          nav.appendChild(button);
+          nav.appendChild(menu);
+          sampleStore.appendChild(nav);
+        }
+
+        addBlogsMenu();
+        new MutationObserver(addBlogsMenu).observe(document.getElementById("root") || document.body, { childList: true, subtree: true });
+      })();
+    </script>
+
     <!-- Register Service Worker for PWA offline support -->
     <script>
       if ('serviceWorker' in navigator) {
