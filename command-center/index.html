@@ -1204,12 +1204,12 @@
 <!-- RELEASE BANNER -->
 <section aria-label="Next release" class="release">
 <div>
-<h2>Dec 7 releases are <em>out</em> — next drop Fri Dec 18</h2>
-<p>Melting Pot Part 2 singles and the Da Hustler King batch released Mon Dec 7. Next drop is Fri Dec 18 — six tracks locked.</p>
+<h2 id="release-banner">Targeted ads live to Christmas · Trap Lord v10 charging for real</h2>
+<p id="release-summary">Updated Dec 20, 2026</p>
 </div>
 <div class="countdown">
 <div class="num mono" id="countdown">--:--:--</div>
-<div class="lbl">Until Fri Dec 18 · 12:00 AM EST · 10 days</div>
+<div class="lbl" id="countdown-label">Until Christmas · Dec 25, 2026</div>
 </div>
 </section>
 <!-- FILTERS -->
@@ -1223,19 +1223,19 @@
 <button aria-pressed="false" data-filter="politics" type="button">Politics</button>
 <button aria-pressed="false" data-filter="war" type="button">War</button>
 </nav>
-<!-- TASKS — upcoming list. To update each day: change the dates in the
-           items below and swap the <li> items. Nothing else needs touching. -->
-<section aria-label="Tasks for Monday, December 14 to Friday, December 18, 2026" class="tasks" data-panel="tasks">
+<!-- TASKS — content is loaded from /command-center/tasks.json and falls back
+           to the same Dec 20 snapshot if that file is unavailable. -->
+<section aria-label="Tasks updated December 20, 2026" class="tasks" data-panel="tasks">
 <div class="p-title"><span class="sq sq-gold"></span> Tasks</div>
-<ol class="task-list">
-<li><span aria-hidden="true" class="task-num">1</span><div><span class="task-t">Trap Lord — unlocked on Sim's phone</span> <span class="task-d">— the Google Play purchase is confirmed and working.</span></div></li>
-<li><span aria-hidden="true" class="task-num">2</span><div><span class="task-t">300 Mikael presets confirmed</span> <span class="task-d">— now included in the Trap Lord description alongside export master WAV, saved projects, unlimited exports, and future features.</span></div></li>
-<li><span aria-hidden="true" class="task-num">3</span><div><span class="task-t">Google ad — Dec 12–18</span> <span class="task-d">— the Studio Suite campaign is running through the six-track release week.</span></div></li>
-<li><span aria-hidden="true" class="task-num">4</span><div><span class="task-t">Hot Shit — 53 radio plays last week</span> <span class="task-d">— 283 all-time radio plays. Clearance remains tracked separately.</span></div></li>
-<li><span aria-hidden="true" class="task-num">5</span><div><span class="task-t">Resonance of the Fallen — approved</span> <span class="task-d">— approved and ready in the release board.</span></div></li>
-<li><span aria-hidden="true" class="task-num">6</span><div><span class="task-t">Fri Dec 18 — six-track drop</span> <span class="task-d">— counting down: Da Hustler King — The Boss, The Boss V2, New Bag, New Tag · Simon Dube — Wait for the Spark, Twerk It All Night, Everybody Go!</span></div></li>
+<ol class="task-list" id="task-list">
+<li><span aria-hidden="true" class="task-num">1</span><div><span class="task-t">Trap Lord first sale watch</span> <span class="task-d">— v10 live on Play, buy button talks to Play for real</span></div></li>
+<li><span aria-hidden="true" class="task-num">2</span><div><span class="task-t">Confirm campaign end date Dec 25</span> <span class="task-d">— Targeted campaign live, CA$50 cap to Christmas</span></div></li>
+<li><span aria-hidden="true" class="task-num">3</span><div><span class="task-t">SoundCloud ticket 5113232</span> <span class="task-d">— Everybody Go! + Wait for the Spark stuck In review since Dec 15</span></div></li>
+<li><span aria-hidden="true" class="task-num">4</span><div><span class="task-t">Owner Trap Lord redeem</span> <span class="task-d">— Redeem promo inside Studio Suite checkout, free only, never pay</span></div></li>
+<li><span aria-hidden="true" class="task-num">5</span><div><span class="task-t">Desktop cleanup</span> <span class="task-d">— Project files one folder together, screenshots only with Sim's yes</span></div></li>
+<li><span aria-hidden="true" class="task-num">6</span><div><span class="task-t">Sample packs</span> <span class="task-d">— Monday work</span></div></li>
 </ol>
-<div class="tasks-stamp">Updated Mon Dec 14, 2026</div>
+<div class="tasks-stamp" id="tasks-stamp">Updated Dec 20, 2026</div>
 </section>
 <main class="grid" id="grid">
 <!-- TRADING -->
@@ -1448,10 +1448,9 @@
 </li>
 </ul>
 <div class="suite">
-<span class="chip">DHR Studio Suite <b>v1.0.2 live</b> on Play</span>
-<span class="chip">MIKAEL v2.0 synth · <b>300 presets in Trap Lord</b></span>
-<span class="chip">Hustler Kings app · <b>in rebuild</b></span>
-<span class="chip">Royalties filed · <b>SOCAN · Panorama · CMRRA · MLC · SoundExchange</b></span>
+<span class="chip">DHR Studio Suite v10 live on Play</span>
+<span class="chip">MIKAEL v2.0 synth · 300 presets in Trap Lord</span>
+<span class="chip">Hustler Kings app · in rebuild</span>
 </div>
 <div class="p-foot">Label figures are from Sim's own records: lifetime earnings on file ≈ $1,021.61 USD (CD Baby $602.83 + SFA/Repost $418.78), SOCAN under $100 CAD (2020). Earnings are never estimated from per-play rates.</div>
 </section>
@@ -1513,6 +1512,25 @@
 </div>
 <script>
       (function(){
+        window.DHR_TASKS = window.DHR_TASKS || {
+          updated: "2026-12-20",
+          banner: "Targeted ads live to Christmas · Trap Lord v10 charging for real",
+          countdownLabel: "Christmas",
+          countdownDate: "2026-12-25",
+          tasks: [
+            { title: "Trap Lord first sale watch", detail: "v10 live on Play, buy button talks to Play for real" },
+            { title: "Confirm campaign end date Dec 25", detail: "Targeted campaign live, CA$50 cap to Christmas" },
+            { title: "SoundCloud ticket 5113232", detail: "Everybody Go! + Wait for the Spark stuck In review since Dec 15" },
+            { title: "Owner Trap Lord redeem", detail: "Redeem promo inside Studio Suite checkout, free only, never pay" },
+            { title: "Desktop cleanup", detail: "Project files one folder together, screenshots only with Sim's yes" },
+            { title: "Sample packs", detail: "Monday work" }
+          ],
+          labelLines: [
+            "DHR Studio Suite v10 live on Play",
+            "MIKAEL v2.0 synth · 300 presets in Trap Lord",
+            "Hustler Kings app · in rebuild"
+          ]
+        };
         var TZ = "America/Toronto";
         var clockEl = document.getElementById("clock");
         var dateEl = document.getElementById("dateline");
@@ -1537,8 +1555,11 @@
           } catch(e) {
             clockEl.textContent = now.toLocaleTimeString();
           }
-          // Countdown to Fri Dec 18, 2026 00:00 EST (UTC-5) — next drop, 4 days from Dec 14
-          var target = Date.UTC(2026, 11, 18, 5, 0, 0);
+          // Countdown follows the last good tasks.json data, with the baked
+          // Dec 20 snapshot above as its fail-safe.
+          var countdownDate = (window.DHR_TASKS && window.DHR_TASKS.countdownDate) || "2026-12-25";
+          var dateParts = countdownDate.split("-");
+          var target = dateParts.length === 3 ? Date.UTC(+dateParts[0], +dateParts[1] - 1, +dateParts[2], 5, 0, 0) : Date.UTC(2026, 11, 25, 5, 0, 0);
           var diff = target - now.getTime();
           if (diff <= 0) {
             cdEl.textContent = "IT'S LIVE";
@@ -1791,6 +1812,42 @@
         function fmtPct(p, dp){ return (p >= 0 ? "+" : "−") + Math.abs(p).toFixed(dp == null ? 2 : dp) + "%"; }
         function money(v){ return "$" + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 
+        /* ---------- Board tasks — last-good-data refresh ---------- */
+        function taskDate(iso){
+          var p = String(iso || "").split("-");
+          if (p.length !== 3) return iso || "";
+          try { return new Intl.DateTimeFormat("en-CA", { timeZone: TZ, month: "short", day: "numeric", year: "numeric" }).format(new Date(+p[0], +p[1] - 1, +p[2], 12)); } catch(e){ return iso; }
+        }
+        function renderTasks(data){
+          if (!data || !data.banner || !data.countdownDate || !Array.isArray(data.tasks) || !Array.isArray(data.labelLines)) throw new Error("invalid tasks data");
+          window.DHR_TASKS = data;
+          var el = document.getElementById("release-banner"); if (el) el.textContent = data.banner;
+          el = document.getElementById("release-summary"); if (el) el.textContent = "Updated " + taskDate(data.updated);
+          el = document.getElementById("countdown-label"); if (el) el.textContent = "Until " + data.countdownLabel + " · " + taskDate(data.countdownDate);
+          var list = document.getElementById("task-list");
+          if (list) {
+            list.innerHTML = "";
+            data.tasks.forEach(function(task, i){
+              var li = document.createElement("li");
+              li.innerHTML = '<span aria-hidden="true" class="task-num">' + (i + 1) + '</span><div><span class="task-t"></span> <span class="task-d"></span></div>';
+              $(".task-t", li).textContent = task.title;
+              $(".task-d", li).textContent = "— " + task.detail;
+              list.appendChild(li);
+            });
+          }
+          var stamp = document.getElementById("tasks-stamp"); if (stamp) stamp.textContent = "Updated " + taskDate(data.updated);
+          var section = $('[data-panel="tasks"]'); if (section) section.setAttribute("aria-label", "Tasks updated " + taskDate(data.updated));
+          $$(".suite .chip").forEach(function(chip, i){ if (data.labelLines[i] != null) chip.textContent = data.labelLines[i]; });
+          updateCdLbl();
+          refit();
+        }
+        function refreshTasks(){
+          fetchJSON("/command-center/tasks.json?t=" + Date.now()).then(renderTasks).catch(function(){ /* keep last good data */ });
+        }
+        renderTasks(window.DHR_TASKS);
+        refreshTasks();
+        setInterval(refreshTasks, 10 * 60 * 1000);
+
         /* ---------- Header pill + countdown label ---------- */
         function updatePill(){
           var el = document.getElementById("pill-label"); if (!el) return;
@@ -1802,10 +1859,13 @@
         }
         function updateCdLbl(){
           var lbl = $(".countdown .lbl"); if (!lbl) return;
-          var diff = Date.UTC(2026, 11, 18, 5, 0, 0) - Date.now();
-          if (diff <= 0) { lbl.textContent = "Fri Dec 18 · Release day"; return; }
+          var data = window.DHR_TASKS || {};
+          var parts = String(data.countdownDate || "2026-12-25").split("-");
+          var target = parts.length === 3 ? Date.UTC(+parts[0], +parts[1] - 1, +parts[2], 5, 0, 0) : Date.UTC(2026, 11, 25, 5, 0, 0);
+          var diff = target - Date.now();
+          if (diff <= 0) { lbl.textContent = (data.countdownLabel || "Christmas") + " · Release day"; return; }
           var dd = Math.ceil(diff / 86400000);
-          lbl.textContent = "Until Fri Dec 18 · 12:00 AM EST · " + dd + (dd === 1 ? " day" : " days");
+          lbl.textContent = "Until " + (data.countdownLabel || "Christmas") + " · " + taskDate(data.countdownDate) + " · " + dd + (dd === 1 ? " day" : " days");
         }
         updatePill(); updateCdLbl();
         setInterval(function(){ updatePill(); updateCdLbl(); }, 30000);
