@@ -1462,22 +1462,22 @@
 </div>
 <ul class="news-list">
 <li>
+<div class="news-cat">Boxing · Doumbé vs Jake Paul</div>
+<div class="news-h">Doumbé knocks Jake Paul out in round 6</div>
+<p class="news-p">Dec 24 in Dubai: Cédric Doumbé flattened Jake Paul with a left hook at 2:59 of round 6. Jake said "Sorry, Daddy" as agreed.</p>
+<div class="news-src">theScore · Dec 24</div>
+</li>
+<li>
+<div class="news-cat">Boxing · KSI vs Jake Paul</div>
+<div class="news-h">KSI confronts Jake in the ring: fight signed for 2027</div>
+<p class="news-p">KSI climbed in after the KO and told Jake his fun is over. KSI says their fight is already signed for 2027; no date or venue announced yet.</p>
+<div class="news-src">Post-fight reports · Dec 24</div>
+</li>
+<li>
 <div class="news-cat">Misfits Boxing · Mania 2</div>
 <div class="news-h">Gymskin vs Angryginge headlines Misfits Mania 2</div>
-<p class="news-p">On Dec 8 Misfits announced Gymskin will face Angryginge headlining Misfits Mania 2 on Jan 23, 2027 at Manchester Arena.</p>
-<div class="news-src">Misfits Boxing / Wikipedia · Dec 8</div>
-</li>
-<li>
-<div class="news-cat">Misfits Boxing · New Blood</div>
-<div class="news-h">Riddle returns; Arlovski challenges DeMoor Dec 18</div>
-<p class="news-p">Misfits New Blood, Dec 18 in Nashville: former WWE star Matt Riddle returns to boxing against Edris Enofe (ENA), and Andrei Arlovski challenges Chase DeMoor for the Misfits heavyweight title, live on DAZN.</p>
-<div class="news-src">Misfits Boxing · Dec 8</div>
-</li>
-<li>
-<div class="news-cat">Misfits Boxing · KSI</div>
-<div class="news-h">Waiting for a KSI headline inside the 21-day news window</div>
-<p class="news-p">The live feed shows KSI only when its publication date is within the last 21 days.</p>
-<div class="news-src">Date-gated live feed · Updated Mon Dec 14, 2026</div>
+<p class="news-p">Misfits Mania 2 lands Jan 23, 2027 at Manchester Arena, headlined by Gymskin vs Angryginge.</p>
+<div class="news-src">Misfits Boxing · Jan 23, 2027</div>
 </li>
 <li>
 <div class="news-cat">GTA 6 · Title update</div>
@@ -2245,14 +2245,14 @@
           var newsList = $('[data-panel="news"] .news-list');
           var polList = $('[data-panel="politics"] .news-list');
           var politicsSource = /National Post|Toronto Sun|BBC/i;
-          schedule("misfits", 0, function(){ return gnRaw("Misfits Boxing").then(function(items){
+          schedule("misfits", 0, function(){ return gnRaw("Misfits Boxing OR KSI Jake Paul OR Doumbe Jake Paul").then(function(items){
             var ok = recentItems(gnItems(items).filter(function(x){ return !/tate/i.test(x.title); }), 21);
             var used = false;
             if (ok[0]) used = fillSlot(newsList, 0, ok[0], "Misfits Boxing") || used;
             if (ok[1]) used = fillSlot(newsList, 4, ok[1], "Misfits Boxing") || used;
             if (used) markNews();
           }); });
-          schedule("ksi", 1800, function(){ return gnRaw("KSI Misfits").then(function(items){
+          schedule("ksi", 1800, function(){ return gnRaw("KSI boxing Jake Paul").then(function(items){
             var ok = recentItems(gnItems(items).filter(function(x){ return /\bKSI\b/i.test(x.title) && !/tate/i.test(x.title); }), 21);
             if (ok[0] && fillSlot(newsList, 1, ok[0], "Misfits Boxing · KSI")) markNews();
           }); });
